@@ -48,6 +48,7 @@ use a local lab or another target you are explicitly authorized to test.
 | [Collaborator / OAST](collaborator.md) | Interactsh research, Rust client suitability, adoption gates, and planned safety behavior. Not a usage guide yet. |
 | [Burp parity](burp-parity.md) | Current Community capability status, longer-term Pro scope, deliberate differences, and the definition of parity. |
 | [Design](design.md) | Architecture, module boundaries, technology choices, and design goals. |
+| [Extension design](extension-design.md) | Traffic inspection example, permissions, threat model and failure isolation. |
 | [Project storage design](storage-design.md) | Original storage proposal, implementation status, deviations, and remaining work. |
 | [Performance and memory](performance.md) | Historical baseline measurements, their environment, and a reproduction method. |
 | [Contributing](../CONTRIBUTING.md) | Toolchains, checks, headless development, screenshots, and documentation changes. |

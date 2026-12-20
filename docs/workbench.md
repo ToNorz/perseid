@@ -877,14 +877,22 @@ Use **Copy link** to open the guide on another device or in a different browser.
    viewer, Cookie viewer, Base64 reader, and Unique lines.
 2. Click **Use** and paste text. You can also right-click a row in **Proxy →
    HTTP history** and choose **Send to Extensions (request)** or **Send to
-   Extensions (response)**. This replaces the input with a reconstructed
-   message head and captured body bytes.
+   Extensions (response)**. Choose **Header summary (counts only)** to send
+   the direction and counts for [selected headers](extension-design.md#input-and-ui-contract).
+   For tools that need raw text, **Full message** copies the reconstructed
+   head and captured body. This can expose credentials to any tool you run
+   on the input. Clear it when finished. Each transfer replaces the input.
 3. Choose an enabled tool, click **Run**, and use **Copy output** to take the
    result elsewhere. The original exchange stays unchanged.
 4. Use **Installed** to disable, re-enable, or remove a tool. Save a copy of
    custom JSON before removing it.
 
 ### Build a custom extension
+
+To try **Header audit**, open **Custom** and install the example. Send a
+request or response **Header summary** from HTTP history, then click **Run**.
+A count of zero means the field is missing. A count above one means it
+appeared more than once. See the [design and proof of concept](extension-design.md).
 
 Click **Customize** on a tool to start from a copy, or open **Custom** to
 edit the example, paste a definition, or **Load JSON** from disk. Review

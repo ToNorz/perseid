@@ -155,6 +155,9 @@
 
 ## Extensions
 
+The [extension design](extension-design.md) describes the header inspection
+example, access to full messages and limits of in-process execution.
+
 | Workflow | Perseid | Burp Community | Burp Pro | OWASP ZAP | Caido |
 | --- | --- | --- | --- | --- | --- |
 | Native ecosystem | 🟡 [Offline catalog and custom JSON tools](workbench.md#extensions) | ✅ BApps / API | ✅ BApps / API | ✅ Add-ons / scripts | ✅ Plugins / workflows |

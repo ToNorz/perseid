@@ -72,6 +72,10 @@ aids, not permission to test an arbitrary host.
   The engine queues at most 64 unread results or 64 MiB; the UI retains at most
   1,000 result rows and 64 MiB, evicting the oldest. Each request has a
   60-second timeout, and responses use the configured capture limit.
+- [Extensions](extension-design.md) can inspect counts for a fixed set of
+  HTTP headers. **Full message** and pasted text may expose credentials to
+  any tool you run on that input. Clear the editor after use. Keep secrets
+  out of custom definitions, which are saved across projects.
 - The prototype has no telemetry. Apart from proxied, explicit Repeater, and
   explicit Intruder traffic, the application does not make network requests;
   opening the project link in the About window is an explicit user action.

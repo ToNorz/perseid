@@ -155,6 +155,8 @@ and waits asynchronously for acknowledged saved-workspace writes; see
 [exit guarantees](project-exit-guarantees.md). WebSocket interception and
 live-connection replay are implemented. [Local extensions](workbench.md#extensions)
 operate on text supplied by the user through a bounded sequence of transforms.
+The [extension design](extension-design.md) defines the history summary,
+explicit full-message transfer and failure handling.
 Proxy, Repeater, and Intruder network operations run off the UI thread. Proxy
 capture events use a bounded, lossy
 channel with a drop counter; the project writer has its own bounded queue and

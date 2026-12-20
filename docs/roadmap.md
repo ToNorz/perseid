@@ -90,9 +90,11 @@ This is a **longer-term goal, not current support or a full Pro-parity claim**.
 Define each capability and its safety model in a scoped design issue before
 implementation, starting with the [Pro scope inventory #192](https://github.com/andyintheshell/perseid/issues/192).
 Scanner/crawler work is deferred, no longer a permanent
-non-goal. Keep the external-browser approach and no BApp binary compatibility
-as deliberate differences; native extensibility is tracked by
-[#72](https://github.com/andyintheshell/perseid/issues/72).
+non-goal. Keep the external-browser approach. The
+[extension design](extension-design.md) for
+[#72](https://github.com/andyintheshell/perseid/issues/72) covers local
+JSON tools, credential-safe header summaries and the isolation required
+before supporting executable extensions. BApp compatibility remains out of scope.
 
 ## Evidence required to call work done
 
