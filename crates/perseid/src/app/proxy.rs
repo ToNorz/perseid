@@ -4,6 +4,7 @@
 use egui::{Align, Label, TextEdit};
 use egui_extras::{Column, TableBuilder};
 
+use super::extensions::HistoryInput;
 use super::message_view::{
     message_tabs, message_text, message_text_labeled, message_toolbar, message_view_text,
 };
@@ -27,7 +28,7 @@ enum HistoryRowAction {
     Sequencer,
     ComparerRequest,
     ComparerResponse,
-    Extensions(u64, bool),
+    Extensions(u64, bool, HistoryInput),
     ClearHistory,
 }
 
@@ -962,14 +963,19 @@ impl PerseidApp {
                                 (false, can_send, "Send to Extensions (request)", request_unavailable),
                                 (true, has_response, "Send to Extensions (response)", response_unavailable),
                             ] {
-                                if ui.add_enabled(available, egui::Button::new(label))
-                                    .on_disabled_hover_text(reason)
-                                    .on_hover_text("Copy the reconstructed HTTP message to Extensions as UTF-8 text")
-                                    .clicked()
-                                {
-                                    action = Some(HistoryRowAction::Extensions(id, response));
-                                    ui.close();
-                                }
+                                ui.add_enabled_ui(available, |ui| {
+                                    ui.menu_button(label, |ui| {
+                                        for (mode, title) in [
+                                            (HistoryInput::Summary, "Header summary (counts only)"),
+                                            (HistoryInput::FullMessage, "Full message (may include credentials and body)"),
+                                        ] {
+                                            if ui.button(title).clicked() {
+                                                action = Some(HistoryRowAction::Extensions(id, response, mode));
+                                                ui.close();
+                                            }
+                                        }
+                                    });
+                                }).response.on_disabled_hover_text(reason);
                             }
                             ui.separator();
                             if ui.button("Add notes").clicked() {
@@ -1044,10 +1050,10 @@ impl PerseidApp {
             Some(HistoryRowAction::ComparerResponse) => {
                 self.send_selected_to_comparer(MessagePane::Response);
             }
-            Some(HistoryRowAction::Extensions(id, response)) => {
+            Some(HistoryRowAction::Extensions(id, response, mode)) => {
                 if let Some(bytes) = self
                     .selected_http_item(id)
-                    .and_then(|item| view::captured_message_bytes(item, response))
+                    .and_then(|item| mode.prepare(item, response))
                 {
                     self.extensions.receive(bytes);
                     self.main_tab = MainTab::Extensions;
@@ -1448,6 +1454,37 @@ mod decoder_transfer_tests {
                 &ctx,
                 &mut app,
                 &extension_menu,
+                egui::PointerButton::Primary,
+            );
+            click(
+                &ctx,
+                &mut app,
+                "Header summary (counts only)",
+                egui::PointerButton::Primary,
+            );
+            assert_eq!(app.main_tab, MainTab::Extensions);
+            let output = frame(&ctx, &mut app, vec![]);
+            assert!(
+                label_pos(
+                    &output,
+                    "Message contains binary data. Paste UTF-8 text instead."
+                )
+                .is_none()
+            );
+            output.drop_without_applying_deltas();
+            app.main_tab = MainTab::Proxy;
+            frame(&ctx, &mut app, vec![]).drop_without_applying_deltas();
+            click(&ctx, &mut app, "/path", egui::PointerButton::Secondary);
+            click(
+                &ctx,
+                &mut app,
+                &extension_menu,
+                egui::PointerButton::Primary,
+            );
+            click(
+                &ctx,
+                &mut app,
+                "Full message (may include credentials and body)",
                 egui::PointerButton::Primary,
             );
             assert_eq!(app.main_tab, MainTab::Extensions);

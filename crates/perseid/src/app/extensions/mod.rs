@@ -1,21 +1,20 @@
 //! Local extension marketplace, manifest editor and manual runner.
 mod engine;
+mod history;
 mod library;
 
 use super::file_dialog::{FileDialog, FileDialogAction};
 use super::widgets::{card, empty_state, page_pad, section_bar, section_tab};
 use crate::{branding, theme};
 use engine::{Extension, MAX_MANIFEST, MAX_TEXT};
+pub(super) use history::HistoryInput;
 use library::Library;
 
 const KEY: &str = "perseid.extensions.v1";
 const EXAMPLE: &str = r#"{
-  "name": "Content type",
-  "description": "Read the Content-Type header.",
-  "steps": [
-    {"header": "Content-Type"},
-    "trim"
-  ]
+  "name": "Header audit",
+  "description": "Show missing (0) and repeated headers in a header summary from HTTP history.",
+  "steps": [{"json_pointer": "/header_counts"}, "pretty_json"]
 }"#;
 
 #[derive(Default, PartialEq, Eq, Clone, Copy)]
@@ -356,7 +355,7 @@ impl Extensions {
                 self.reset_workspace();
             }
             ui.weak(
-                "Paste UTF-8 text up to 256 KiB or send a request or response from HTTP history.",
+                "Paste up to 256 KiB of UTF-8 text or send a header summary from HTTP history.",
             );
         });
         if editor(
@@ -472,10 +471,10 @@ mod tests {
             .library
             .add(Extension::parse(EXAMPLE).unwrap())
             .unwrap();
-        state.receive(b"Content-Type: sensitive\r\n\r\n".to_vec());
+        state.receive(br#"{"header_counts":{"sensitive":2}}"#.to_vec());
         state.open(index);
         state.output = Some(state.library.0[index].tool.run(&state.input).unwrap());
-        assert_eq!(state.output.as_deref(), Some("sensitive"));
+        assert!(state.output.as_ref().unwrap().contains("sensitive"));
         let saved = state.library.snapshot().unwrap();
         assert!(!saved.contains("sensitive"));
         state.reset_workspace();

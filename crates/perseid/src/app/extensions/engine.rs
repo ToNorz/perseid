@@ -105,6 +105,12 @@ impl Extension {
     }
 
     pub fn run(&self, input: &str) -> Result<String, String> {
+        // Only the immutable manifest and input cross the unwind boundary.
+        // Publish a result only after every step succeeds.
+        isolated_run(|| self.transform(input))
+    }
+
+    fn transform(&self, input: &str) -> Result<String, String> {
         if input.len() > MAX_TEXT {
             return Err(SIZE_ERROR.into());
         }
@@ -119,6 +125,13 @@ impl Extension {
         }
         Ok(value)
     }
+}
+
+fn isolated_run(
+    run: impl FnOnce() -> Result<String, String> + std::panic::UnwindSafe,
+) -> Result<String, String> {
+    std::panic::catch_unwind(run)
+        .unwrap_or_else(|_| Err("Extension stopped unexpectedly. No output was produced.".into()))
 }
 
 // Bound pretty-printing even for deeply nested arrays with many elements.
@@ -288,6 +301,17 @@ mod tests {
             tool.validate().unwrap();
             assert_eq!(tool.run(input).unwrap(), expected, "{name}");
         }
+    }
+
+    #[test]
+    fn panic_discards_partial_work_and_next_run_succeeds() {
+        let error = isolated_run(|| panic!("private diagnostic")).unwrap_err();
+        assert_eq!(
+            error,
+            "Extension stopped unexpectedly. No output was produced."
+        );
+        let tool = Extension::parse(r#"{"name":"Clean","steps":["trim"]}"#).unwrap();
+        assert_eq!(tool.run(" next ").unwrap(), "next");
     }
 
     #[test]

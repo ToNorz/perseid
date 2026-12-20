@@ -1,0 +1,32 @@
+name: Extension proof of concept
+
+on:
+  push:
+    branches: [test/extensions-inspection]
+    paths:
+      - 'crates/**'
+      - '.github/workflows/extensions-poc.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspection:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev libssl-dev
+      - uses: dtolnay/rust-toolchain@035fceb3c12fb0c6a9461b52775e16473133e591 # 1.95.0
+      - run: rustc -vV
+      - run: cargo test --locked --lib extensions
