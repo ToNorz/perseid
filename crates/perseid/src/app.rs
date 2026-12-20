@@ -1,7 +1,7 @@
 //! The egui application: a Burp-style workspace over the captured traffic.
 //!
 //! The navigation intentionally mirrors the tools Burp users already know:
-//! Target, Proxy, Intruder, Repeater, Sequencer, Decoder, and Comparer. Proxy
+//! Target, Proxy, Intruder, Repeater, Sequencer, Decoder, Comparer, and Extensions. Proxy
 //! history, editable interception, the Target site map, scope enforcement,
 //! match/replace rules, the direct Repeater, Intruder's payload attacks,
 //! Sequencer's token sampling and randomness analysis, Decoder's
@@ -22,6 +22,7 @@ mod comparer;
 mod curl;
 mod decoder;
 mod events;
+mod extensions;
 mod file_dialog;
 mod history_filter;
 mod history_view;
@@ -135,6 +136,10 @@ const TAB_COMPARER_SHORTCUT: egui::KeyboardShortcut = egui::KeyboardShortcut::ne
     egui::Modifiers::COMMAND.plus(egui::Modifiers::SHIFT),
     Key::C,
 );
+const TAB_EXTENSIONS_SHORTCUT: egui::KeyboardShortcut = egui::KeyboardShortcut::new(
+    egui::Modifiers::COMMAND.plus(egui::Modifiers::SHIFT),
+    Key::E,
+);
 const SEARCH_SHORTCUT: egui::KeyboardShortcut = egui::KeyboardShortcut::new(
     egui::Modifiers::COMMAND.plus(egui::Modifiers::SHIFT),
     Key::F,
@@ -153,18 +158,20 @@ enum MainTab {
     Sequencer,
     Decoder,
     Comparer,
+    Extensions,
 }
 
 impl MainTab {
     /// Burp's tool order, so muscle memory carries over.
-    const ALL: [(Self, &'static str); 7] = [
-        (Self::Target, "Target"),
-        (Self::Proxy, "Proxy"),
-        (Self::Intruder, "Intruder"),
-        (Self::Repeater, "Repeater"),
-        (Self::Sequencer, "Sequencer"),
-        (Self::Decoder, "Decoder"),
-        (Self::Comparer, "Comparer"),
+    const ALL: [(Self, &'static str, egui::KeyboardShortcut); 8] = [
+        (Self::Target, "Target", TAB_TARGET_SHORTCUT),
+        (Self::Proxy, "Proxy", TAB_PROXY_SHORTCUT),
+        (Self::Intruder, "Intruder", TAB_INTRUDER_SHORTCUT),
+        (Self::Repeater, "Repeater", TAB_REPEATER_SHORTCUT),
+        (Self::Sequencer, "Sequencer", TAB_SEQUENCER_SHORTCUT),
+        (Self::Decoder, "Decoder", TAB_DECODER_SHORTCUT),
+        (Self::Comparer, "Comparer", TAB_COMPARER_SHORTCUT),
+        (Self::Extensions, "Extensions", TAB_EXTENSIONS_SHORTCUT),
     ];
 }
 
@@ -333,6 +340,7 @@ pub struct PerseidApp {
     inspector: inspector::InspectorState,
     search: search::SearchState,
     cookie_jar: crate::proxy::cookies::SharedCookieJar,
+    appearance: theme::Appearance,
     settings: settings::SettingsState,
     /// Direct replay engine, started on the first Send so a proxy-off run can
     /// still use Repeater.
@@ -344,6 +352,7 @@ pub struct PerseidApp {
     intruder_engine: Option<Intruder>,
     intruder: intruder::IntruderState,
     decoder: decoder::DecoderState,
+    extensions: extensions::Extensions,
     comparer: comparer::ComparerState,
     sequencer: sequencer::SequencerState,
     project: project_ui::ProjectUi,
@@ -417,7 +426,7 @@ impl PerseidApp {
         let base_ui_scale =
             resolve_ui_scale(args.ui_scale, native_ui_scale, desktop_scale_override());
 
-        theme::apply(&cc.egui_ctx);
+        theme::install_fonts(&cc.egui_ctx);
 
         // We handle zoom shortcuts ourselves so Ctrl+0 returns to the detected
         // scale instead of 100%.
@@ -452,9 +461,13 @@ impl PerseidApp {
                 false
             }
         };
-        if screenshot_mode {
+        let appearance = if screenshot_mode {
             cc.egui_ctx.set_embed_viewports(true);
-        }
+            theme::Appearance::Light
+        } else {
+            cc.storage.map(theme::Appearance::load).unwrap_or_default()
+        };
+        appearance.apply(&cc.egui_ctx);
         let ca_dir = args.ca_dir.clone().unwrap_or_else(ca_store::default_dir);
         // Create the CA once, on first launch, and reuse it forever after. The
         // screenshot driver supplies its own in-memory CA so documentation
@@ -534,6 +547,7 @@ impl PerseidApp {
             inspector: inspector::InspectorState::default(),
             search: search::SearchState::default(),
             cookie_jar: Default::default(),
+            appearance,
             settings: Default::default(),
             repeater: None,
             repeater_tabs: Vec::new(),
@@ -542,6 +556,7 @@ impl PerseidApp {
             intruder_engine: None,
             intruder: intruder::IntruderState::new(),
             decoder: decoder::DecoderState::new(),
+            extensions: Default::default(),
             comparer: comparer::ComparerState::new(),
             sequencer: sequencer::SequencerState::new(),
             project: project_ui::ProjectUi::new(
@@ -580,6 +595,7 @@ impl PerseidApp {
             screenshots: None,
         };
         if !screenshot_mode && let Some(storage) = cc.storage {
+            app.extensions.load(storage);
             app.search.window.load(storage, "perseid.search.geometry");
             app.comparer
                 .window
@@ -621,6 +637,7 @@ impl PerseidApp {
             MainTab::Sequencer => self.sequencer_view(ui),
             MainTab::Decoder => self.decoder_view(ui),
             MainTab::Comparer => self.comparer_view(ui),
+            MainTab::Extensions => self.extensions.view(ui),
         }
         let transfer = ui.ctx().data_mut(|data| {
             let id = egui::Id::unique("perseid.decoder.transfer");
@@ -690,6 +707,7 @@ impl PerseidApp {
             inspector: inspector::InspectorState::default(),
             search: search::SearchState::default(),
             cookie_jar: Default::default(),
+            appearance: Default::default(),
             settings: Default::default(),
             repeater: None,
             repeater_tabs: Vec::new(),
@@ -698,6 +716,7 @@ impl PerseidApp {
             intruder_engine: None,
             intruder: intruder::IntruderState::new(),
             decoder: decoder::DecoderState::new(),
+            extensions: Default::default(),
             comparer: comparer::ComparerState::new(),
             sequencer: sequencer::SequencerState::new(),
             project: project_ui::ProjectUi::new(
@@ -746,6 +765,8 @@ impl eframe::App for PerseidApp {
         if self.screenshots.is_some() {
             return;
         }
+        self.appearance.save(storage);
+        self.extensions.save(storage);
         self.search.window.save(storage, "perseid.search.geometry");
         self.comparer
             .window
@@ -753,7 +774,7 @@ impl eframe::App for PerseidApp {
     }
 
     fn persist_egui_memory(&self) -> bool {
-        // Persist only geometry, never arbitrary UI memory or captured traffic.
+        // Persist explicit app settings, never arbitrary UI memory or captured traffic.
         false
     }
 
@@ -775,7 +796,7 @@ impl eframe::App for PerseidApp {
         egui::Panel::top("perseid.titlebar")
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin {
                         left: 10,
                         right: 0,
@@ -788,7 +809,7 @@ impl eframe::App for PerseidApp {
         egui::Panel::top("perseid.toolbar")
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::symmetric(10, 5)),
             )
             .show(ui, |ui| self.main_tabs(ui));
@@ -796,13 +817,13 @@ impl eframe::App for PerseidApp {
         egui::Panel::bottom("perseid.statusbar")
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE_ALT)
+                    .fill(theme::surface_alt())
                     .inner_margin(egui::Margin::symmetric(10, 3)),
             )
             .show(ui, |ui| self.status_bar(ui));
 
         egui::CentralPanel::default()
-            .frame(egui::Frame::NONE.fill(theme::CANVAS))
+            .frame(egui::Frame::NONE.fill(theme::canvas()))
             .show(ui, |ui| self.main_content(ui));
 
         self.memory_window(&ctx);
@@ -914,7 +935,7 @@ mod tests {
 
     #[test]
     fn tabs_follow_burp_order() {
-        let tabs: Vec<MainTab> = MainTab::ALL.iter().map(|(tab, _)| *tab).collect();
+        let tabs: Vec<MainTab> = MainTab::ALL.iter().map(|(tab, ..)| *tab).collect();
         assert_eq!(
             tabs,
             vec![
@@ -924,7 +945,8 @@ mod tests {
                 MainTab::Repeater,
                 MainTab::Sequencer,
                 MainTab::Decoder,
-                MainTab::Comparer
+                MainTab::Comparer,
+                MainTab::Extensions,
             ]
         );
     }

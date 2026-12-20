@@ -7,10 +7,7 @@ use egui::{
 };
 use egui_extras::{Column, TableBuilder};
 
-use super::highlight::{
-    ADDED_BG, CompareResult, DELETED_BG, HEX_BYTES_PER_ROW, Highlight, MODIFIED_BG,
-    change_background,
-};
+use super::highlight::{CompareResult, HEX_BYTES_PER_ROW, Highlight, change_background};
 #[cfg(feature = "screenshots")]
 use super::state::ComparableItem;
 use super::state::{
@@ -72,13 +69,13 @@ impl ComparerState {
                 RichText::new("Comparer")
                     .size(15.0)
                     .strong()
-                    .color(theme::TEXT),
+                    .color(theme::text()),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.label(
                     RichText::new("Select one item in each table and compare.")
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
             });
         });
@@ -87,14 +84,14 @@ impl ComparerState {
                 "Right-click a row in Proxy HTTP history to send a request or response, or paste and load items here. Both tables share one collection.",
             )
             .small()
-            .color(theme::TEXT_MUTED),
+            .color(theme::text_muted()),
         );
         if let Some(feedback) = &self.feedback {
             ui.add_space(3.0);
             let color = if feedback.error {
-                theme::RED
+                theme::red()
             } else {
-                theme::GREEN
+                theme::green()
             };
             ui.label(RichText::new(&feedback.text).small().color(color));
         }
@@ -130,19 +127,19 @@ impl ComparerState {
             ui.label(
                 RichText::new(format!("Select item {}:", which + 1))
                     .strong()
-                    .color(theme::TEXT),
+                    .color(theme::text()),
             );
             ui.label(
                 RichText::new(format!("{} available", self.items.len()))
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
         });
         let table_height = (height - 24.0).max(60.0);
         let mut clicked = None;
         egui::Frame::NONE
-            .fill(theme::SURFACE)
-            .stroke(Stroke::new(1.0, theme::BORDER))
+            .fill(theme::surface())
+            .stroke(Stroke::new(1.0, theme::border()))
             .corner_radius(3.0)
             .inner_margin(Margin::symmetric(1, 1))
             .show(ui, |ui| {
@@ -164,7 +161,9 @@ impl ComparerState {
                     .header(20.0, |mut header| {
                         for title in ["#", "Length", "Data"] {
                             header.col(|ui| {
-                                ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                                ui.label(
+                                    RichText::new(title).strong().small().color(theme::text()),
+                                );
                             });
                         }
                     })
@@ -176,7 +175,7 @@ impl ComparerState {
                                 ui.label(
                                     RichText::new((index + 1).to_string())
                                         .small()
-                                        .color(theme::TEXT),
+                                        .color(theme::text()),
                                 );
                             });
                             row.col(|ui| {
@@ -185,13 +184,13 @@ impl ComparerState {
                                         self.items[index].data.len() as u64
                                     ))
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                                 );
                             });
                             let preview = self.items[index].preview();
                             row.col(|ui| {
                                 ui.add(
-                                    Label::new(RichText::new(preview).small().color(theme::TEXT))
+                                    Label::new(RichText::new(preview).small().color(theme::text()))
                                         .truncate(),
                                 );
                             });
@@ -260,7 +259,7 @@ impl ComparerState {
                 ui.label(
                     RichText::new("Compare selected")
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
                 ui.add_space(3.0);
                 if ui
@@ -383,10 +382,10 @@ impl ComparerState {
 
         ui.add_space(2.0);
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Key:").small().color(theme::TEXT_MUTED));
-            legend_chip(ui, "Modified", MODIFIED_BG);
-            legend_chip(ui, "Deleted", DELETED_BG);
-            legend_chip(ui, "Added", ADDED_BG);
+            ui.label(RichText::new("Key:").small().color(theme::text_muted()));
+            legend_chip(ui, "Modified", change_background(ChangeKind::Modified));
+            legend_chip(ui, "Deleted", change_background(ChangeKind::Deleted));
+            legend_chip(ui, "Added", change_background(ChangeKind::Added));
             ui.add_space(10.0);
             ui.label(
                 RichText::new(format!(
@@ -395,7 +394,7 @@ impl ComparerState {
                     result.differences()
                 ))
                 .small()
-                .color(theme::TEXT_MUTED),
+                .color(theme::text_muted()),
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let mut sync = self.sync_views;
@@ -446,15 +445,15 @@ impl ComparerState {
                         ui.label(
                             RichText::new(result.side_label(side))
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     });
                 });
                 let footer_height = 25.0;
                 let body_height = (ui.available_height() - footer_height).max(80.0);
                 let body_response = egui::Frame::NONE
-                    .fill(theme::SURFACE)
-                    .stroke(Stroke::new(1.0, theme::BORDER))
+                    .fill(theme::surface())
+                    .stroke(Stroke::new(1.0, theme::border()))
                     .corner_radius(3.0)
                     .inner_margin(Margin::same(2))
                     .show(ui, |ui| {
@@ -468,7 +467,7 @@ impl ComparerState {
                     ui.label(
                         RichText::new(format!("Length: {}", result.display(side).raw_len()))
                             .small()
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let can_move = result.differences() > 0;
@@ -624,7 +623,11 @@ impl ComparerState {
             .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
             .default_width(520.0)
             .show(ctx, |ui| {
-                ui.label(RichText::new("File path").small().color(theme::TEXT_MUTED));
+                ui.label(
+                    RichText::new("File path")
+                        .small()
+                        .color(theme::text_muted()),
+                );
                 let response = ui.add(
                     TextEdit::singleline(&mut dialog.path)
                         .desired_width(f32::INFINITY)
@@ -634,7 +637,7 @@ impl ComparerState {
                     load = true;
                 }
                 if let Some(error) = &dialog.error {
-                    ui.label(RichText::new(error).small().color(theme::RED));
+                    ui.label(RichText::new(error).small().color(theme::red()));
                 }
                 ui.horizontal(|ui| {
                     if ui.button("Load").clicked() {
@@ -646,7 +649,7 @@ impl ComparerState {
                     ui.label(
                         RichText::new("You can also drop a file on this window.")
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     );
                 });
             });
@@ -712,7 +715,7 @@ fn format(font: &FontId, color: Color32, background: Color32) -> TextFormat {
 }
 
 fn text_line_job(line: &str, highlights: &[Highlight], font: &FontId) -> LayoutJob {
-    let plain = format(font, theme::TEXT, Color32::TRANSPARENT);
+    let plain = format(font, theme::text(), Color32::TRANSPARENT);
     let mut job = LayoutJob::default();
     job.wrap.max_width = f32::INFINITY;
     job.keep_trailing_whitespace = true;
@@ -727,7 +730,7 @@ fn text_line_job(line: &str, highlights: &[Highlight], font: &FontId) -> LayoutJ
             job.append(
                 &line[start..end],
                 0.0,
-                format(font, theme::TEXT, change_background(highlight.kind)),
+                format(font, theme::text(), change_background(highlight.kind)),
             );
         }
         cursor = cursor.max(end);
@@ -742,8 +745,8 @@ fn text_line_job(line: &str, highlights: &[Highlight], font: &FontId) -> LayoutJ
 }
 
 fn hex_line_job(data: &[u8], kinds: &[Option<ChangeKind>], row: usize, font: &FontId) -> LayoutJob {
-    let plain = format(font, theme::TEXT, Color32::TRANSPARENT);
-    let muted = format(font, theme::TEXT_MUTED, Color32::TRANSPARENT);
+    let plain = format(font, theme::text(), Color32::TRANSPARENT);
+    let muted = format(font, theme::text_muted(), Color32::TRANSPARENT);
     let start = row * HEX_BYTES_PER_ROW;
     let mut job = LayoutJob::default();
     job.wrap.max_width = f32::INFINITY;
@@ -753,7 +756,7 @@ fn hex_line_job(data: &[u8], kinds: &[Option<ChangeKind>], row: usize, font: &Fo
         let index = start + column;
         let byte_format = kinds.get(index).and_then(|kind| *kind).map_or_else(
             || plain.clone(),
-            |kind| format(font, theme::TEXT, change_background(kind)),
+            |kind| format(font, theme::text(), change_background(kind)),
         );
         if let Some(byte) = data.get(index) {
             job.append(&format!("{byte:02x} "), 0.0, byte_format);
@@ -769,7 +772,7 @@ fn hex_line_job(data: &[u8], kinds: &[Option<ChangeKind>], row: usize, font: &Fo
         let index = start + column;
         let byte_format = kinds.get(index).and_then(|kind| *kind).map_or_else(
             || plain.clone(),
-            |kind| format(font, theme::TEXT, change_background(kind)),
+            |kind| format(font, theme::text(), change_background(kind)),
         );
         if let Some(byte) = data.get(index) {
             let character = if byte.is_ascii_graphic() || *byte == b' ' {
@@ -792,7 +795,7 @@ fn legend_chip(ui: &mut egui::Ui, label: &str, color: Color32) {
         .corner_radius(2.0)
         .inner_margin(Margin::symmetric(4, 1))
         .show(ui, |ui| {
-            ui.label(RichText::new(label).small().color(theme::TEXT));
+            ui.label(RichText::new(label).small().color(theme::text()));
         });
 }
 
@@ -881,7 +884,10 @@ mod tests {
         let job = text_line_job("abcd", &highlights, &font);
         assert_eq!(job.text, "abcd");
         assert_eq!(job.sections.len(), 3);
-        assert_eq!(job.sections[1].format.background, MODIFIED_BG);
+        assert_eq!(
+            job.sections[1].format.background,
+            change_background(ChangeKind::Modified)
+        );
 
         // An empty line still gets one space so the row keeps its height.
         assert_eq!(text_line_job("", &[], &font).text, " ");
@@ -973,7 +979,7 @@ mod tests {
         assert!(
             job.sections
                 .iter()
-                .any(|section| section.format.background == ADDED_BG)
+                .any(|section| section.format.background == change_background(ChangeKind::Added))
         );
 
         let job = hex_line_job(b"hello", &kinds, 1, &font);

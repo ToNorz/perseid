@@ -9,11 +9,9 @@ use egui::Color32;
 
 use super::state::ResultView;
 use crate::comparer::{ChangeKind, DiffSpan, DisplayText};
+use crate::theme;
 
 pub(super) const HEX_BYTES_PER_ROW: usize = 16;
-pub(super) const MODIFIED_BG: Color32 = Color32::from_rgb(0xcf, 0xe3, 0xf7);
-pub(super) const DELETED_BG: Color32 = Color32::from_rgb(0xf8, 0xd8, 0xd2);
-pub(super) const ADDED_BG: Color32 = Color32::from_rgb(0xd7, 0xf0, 0xdc);
 
 #[derive(Clone, Debug)]
 pub(super) struct Highlight {
@@ -204,9 +202,9 @@ pub(super) fn visible_line(display: &DisplayText, raw: &Range<usize>, view: Resu
 
 pub(super) fn change_background(kind: ChangeKind) -> Color32 {
     match kind {
-        ChangeKind::Modified => MODIFIED_BG,
-        ChangeKind::Deleted => DELETED_BG,
-        ChangeKind::Added => ADDED_BG,
+        ChangeKind::Modified => theme::pair(0xcfe3f7, 0x263f5a),
+        ChangeKind::Deleted => theme::pair(0xf8d8d2, 0x522c2e),
+        ChangeKind::Added => theme::pair(0xd7f0dc, 0x20462f),
     }
 }
 
@@ -291,10 +289,17 @@ mod tests {
 
     #[test]
     fn change_background_matches_each_change_kind() {
-        assert_eq!(change_background(ChangeKind::Modified), MODIFIED_BG);
-        assert_eq!(change_background(ChangeKind::Deleted), DELETED_BG);
-        assert_eq!(change_background(ChangeKind::Added), ADDED_BG);
-        assert_ne!(MODIFIED_BG, DELETED_BG);
-        assert_ne!(DELETED_BG, ADDED_BG);
+        assert_eq!(
+            change_background(ChangeKind::Modified),
+            Color32::from_rgb(0xcf, 0xe3, 0xf7)
+        );
+        assert_eq!(
+            change_background(ChangeKind::Deleted),
+            Color32::from_rgb(0xf8, 0xd8, 0xd2)
+        );
+        assert_eq!(
+            change_background(ChangeKind::Added),
+            Color32::from_rgb(0xd7, 0xf0, 0xdc)
+        );
     }
 }

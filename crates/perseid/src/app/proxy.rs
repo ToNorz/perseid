@@ -27,6 +27,7 @@ enum HistoryRowAction {
     Sequencer,
     ComparerRequest,
     ComparerResponse,
+    Extensions(u64, bool),
     ClearHistory,
 }
 
@@ -112,7 +113,7 @@ impl PerseidApp {
     fn http_history_view(&mut self, ui: &mut egui::Ui) {
         self.rebuild_visible();
         egui::Frame::NONE
-            .fill(theme::SURFACE)
+            .fill(theme::surface())
             .inner_margin(egui::Margin::symmetric(10, 4))
             .show(ui, |ui| self.history_toolbar(ui));
         // The filter or scope can hide the selected exchange. Do not leave its
@@ -139,19 +140,19 @@ impl PerseidApp {
             .min_size(220.0)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(6)),
             )
             .show(ui, |ui| self.detail_panel(ui));
 
         egui::CentralPanel::default()
-            .frame(egui::Frame::NONE.fill(theme::SURFACE))
+            .frame(egui::Frame::NONE.fill(theme::surface()))
             .show(ui, |ui| self.history_table(ui));
     }
 
     fn websocket_history_view(&mut self, ui: &mut egui::Ui) {
         egui::Frame::NONE
-            .fill(theme::SURFACE)
+            .fill(theme::surface())
             .inner_margin(egui::Margin::symmetric(10, 4))
             .show(ui, |ui| self.websocket_history_toolbar(ui));
         self.rebuild_websocket_visible();
@@ -171,20 +172,20 @@ impl PerseidApp {
             .min_size(220.0)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(6)),
             )
             .show(ui, |ui| self.websocket_detail_panel(ui));
 
         egui::CentralPanel::default()
-            .frame(egui::Frame::NONE.fill(theme::SURFACE))
+            .frame(egui::Frame::NONE.fill(theme::surface()))
             .show(ui, |ui| self.websocket_history_table(ui));
     }
 
     fn websocket_history_toolbar(&mut self, ui: &mut egui::Ui) {
         let mut clear = false;
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Filter").color(theme::TEXT));
+            ui.label(RichText::new("Filter").color(theme::text()));
             let filter_id = egui::Id::unique(WEBSOCKET_FILTER_ID);
             let response = ui.add(
                 TextEdit::singleline(&mut self.websocket_filter)
@@ -240,7 +241,7 @@ impl PerseidApp {
                                 .ws_count)
                     ))
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
                 )
                 .on_hover_text(format!(
                     "{} retained of {} budget; {} evicted",
@@ -252,7 +253,7 @@ impl PerseidApp {
                 ui.label(
                     RichText::new("Captured even when Intercept is off")
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
             });
         });
@@ -316,7 +317,7 @@ impl PerseidApp {
                         "WebSocket ID",
                     ] {
                         header.col(|ui| {
-                            ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                            ui.label(RichText::new(title).strong().small().color(theme::text()));
                         });
                     }
                 })
@@ -344,13 +345,15 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(item.number.to_string())
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         });
                         row.col(|ui| {
                             ui.add(
-                                Label::new(RichText::new(&item.connection.url).color(theme::TEXT))
-                                    .truncate(),
+                                Label::new(
+                                    RichText::new(&item.connection.url).color(theme::text()),
+                                )
+                                .truncate(),
                             )
                             .on_hover_text(format!(
                                 "{}\n{} message{}",
@@ -365,8 +368,8 @@ impl PerseidApp {
                         });
                         row.col(|ui| {
                             let color = match item.direction {
-                                crate::proxy::WebSocketDirection::ToServer => theme::AMBER,
-                                crate::proxy::WebSocketDirection::ToClient => theme::BLUE,
+                                crate::proxy::WebSocketDirection::ToServer => theme::amber(),
+                                crate::proxy::WebSocketDirection::ToClient => theme::blue(),
                             };
                             ui.label(
                                 RichText::new(view::websocket_direction_text(item.direction))
@@ -378,7 +381,7 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(view::human_bytes(item.payload.total_len()))
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         });
                         row.col(|ui| {
@@ -386,9 +389,9 @@ impl PerseidApp {
                                 RichText::new(if item.connection.tls { "TLS" } else { "-" })
                                     .small()
                                     .color(if item.connection.tls {
-                                        theme::GREEN
+                                        theme::green()
                                     } else {
-                                        theme::TEXT_MUTED
+                                        theme::text_muted()
                                     }),
                             );
                         });
@@ -396,21 +399,21 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(view::format_time(item.timestamp))
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                         });
                         row.col(|ui| {
                             ui.label(
                                 RichText::new(item.connection.listener_port.to_string())
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                         });
                         row.col(|ui| {
                             ui.label(
                                 RichText::new(item.connection.id.to_string())
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                         });
 
@@ -507,38 +510,38 @@ impl PerseidApp {
             ui.label(
                 RichText::new("WebSocket message")
                     .strong()
-                    .color(theme::TEXT),
+                    .color(theme::text()),
             );
             ui.label(
                 RichText::new(view::websocket_direction_text(item.direction))
                     .small()
                     .color(match item.direction {
-                        crate::proxy::WebSocketDirection::ToServer => theme::AMBER,
-                        crate::proxy::WebSocketDirection::ToClient => theme::BLUE,
+                        crate::proxy::WebSocketDirection::ToServer => theme::amber(),
+                        crate::proxy::WebSocketDirection::ToClient => theme::blue(),
                     }),
             );
             ui.label(
                 RichText::new(view::websocket_opcode_text(item.opcode))
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             if let Some(protocol) = &item.connection.protocol {
                 ui.label(
                     RichText::new(protocol.as_str())
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(
                     RichText::new(format!("WebSocket #{}", item.connection.id))
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
                 ui.label(
                     RichText::new(format!("row {}", item.number))
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
                 ui.label(
                     RichText::new(format!(
@@ -547,13 +550,13 @@ impl PerseidApp {
                         view::human_bytes(item.payload.total_len())
                     ))
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
                 );
                 if item.payload.is_truncated() {
                     ui.label(
                         RichText::new("truncated to capture limit")
                             .small()
-                            .color(theme::AMBER),
+                            .color(theme::amber()),
                     );
                 }
             });
@@ -562,7 +565,7 @@ impl PerseidApp {
             ui.label(
                 RichText::new(&item.connection.url)
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             ui.label(
                 RichText::new(format!(
@@ -571,7 +574,7 @@ impl PerseidApp {
                     if item.connection.tls { "TLS" } else { "plain" }
                 ))
                 .small()
-                .color(theme::TEXT_MUTED),
+                .color(theme::text_muted()),
             );
         });
         ui.add_space(2.0);
@@ -679,7 +682,7 @@ impl PerseidApp {
                         "Time",
                     ] {
                         header.col(|ui| {
-                            ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                            ui.label(RichText::new(title).strong().small().color(theme::text()));
                         });
                     }
                 })
@@ -700,7 +703,7 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(item.number.to_string())
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         });
                         let url = request_url(item);
@@ -709,7 +712,7 @@ impl PerseidApp {
                                 Label::new(
                                     RichText::new(request_host_label(item))
                                         .small()
-                                        .color(theme::TEXT),
+                                        .color(theme::text()),
                                 )
                                 .truncate(),
                             )
@@ -719,7 +722,7 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(&item.request.method)
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         });
                         let path = request_path_label(item);
@@ -729,7 +732,7 @@ impl PerseidApp {
                             path
                         };
                         row.col(|ui| {
-                            ui.add(Label::new(RichText::new(&path).color(theme::TEXT)).truncate())
+                            ui.add(Label::new(RichText::new(&path).color(theme::text())).truncate())
                                 .on_hover_text(&url);
                         });
                         let parameters = metadata.as_ref().map_or_else(
@@ -738,7 +741,7 @@ impl PerseidApp {
                         );
                         row.col(|ui| {
                             if parameters > 0 {
-                                check_mark(ui, theme::GREEN).on_hover_text(format!(
+                                check_mark(ui, theme::green()).on_hover_text(format!(
                                     "{} parameter{}",
                                     parameters,
                                     if parameters == 1 { "" } else { "s" }
@@ -758,7 +761,7 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(item.transferred().to_string())
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             )
                             .on_hover_text(format!(
                                 "{} transferred",
@@ -773,9 +776,9 @@ impl PerseidApp {
                                 mime
                             };
                             let color = if item.is_tunnel() {
-                                theme::AMBER
+                                theme::amber()
                             } else {
-                                theme::TEXT
+                                theme::text()
                             };
                             ui.add(
                                 Label::new(RichText::new(&mime).small().color(color)).truncate(),
@@ -784,7 +787,7 @@ impl PerseidApp {
                         });
                         row.col(|ui| {
                             let extension = request_extension(item);
-                            ui.label(RichText::new(extension).small().color(theme::TEXT_MUTED));
+                            ui.label(RichText::new(extension).small().color(theme::text_muted()));
                         });
                         row.col(|ui| {
                             let title = metadata.as_ref().map_or_else(|| history_title(&self.title_cache, item), |row| row.summary.title.clone());
@@ -792,7 +795,7 @@ impl PerseidApp {
                                 ui.label(RichText::new("").small());
                             } else {
                                 ui.add(
-                                    Label::new(RichText::new(&title).small().color(theme::TEXT))
+                                    Label::new(RichText::new(&title).small().color(theme::text()))
                                         .truncate(),
                                 )
                                 .on_hover_text(title);
@@ -800,16 +803,16 @@ impl PerseidApp {
                         });
                         row.col(|ui| {
                             if request_uses_tls(item) {
-                                check_mark(ui, theme::GREEN).on_hover_text("TLS");
+                                check_mark(ui, theme::green()).on_hover_text("TLS");
                             } else {
-                                ui.label(RichText::new("-").small().color(theme::TEXT_MUTED));
+                                ui.label(RichText::new("-").small().color(theme::text_muted()));
                             }
                         });
                         row.col(|ui| {
                             ui.label(
                                 RichText::new(view::format_time(item.timestamp))
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                         });
 
@@ -955,6 +958,19 @@ impl PerseidApp {
                                     }
                                 });
                             });
+                            for (response, available, label, reason) in [
+                                (false, can_send, "Send to Extensions (request)", request_unavailable),
+                                (true, has_response, "Send to Extensions (response)", response_unavailable),
+                            ] {
+                                if ui.add_enabled(available, egui::Button::new(label))
+                                    .on_disabled_hover_text(reason)
+                                    .on_hover_text("Copy the reconstructed HTTP message to Extensions as UTF-8 text")
+                                    .clicked()
+                                {
+                                    action = Some(HistoryRowAction::Extensions(id, response));
+                                    ui.close();
+                                }
+                            }
                             ui.separator();
                             if ui.button("Add notes").clicked() {
                                 action = Some(HistoryRowAction::Notes);
@@ -1027,6 +1043,15 @@ impl PerseidApp {
             }
             Some(HistoryRowAction::ComparerResponse) => {
                 self.send_selected_to_comparer(MessagePane::Response);
+            }
+            Some(HistoryRowAction::Extensions(id, response)) => {
+                if let Some(bytes) = self
+                    .selected_http_item(id)
+                    .and_then(|item| view::captured_message_bytes(item, response))
+                {
+                    self.extensions.receive(bytes);
+                    self.main_tab = MainTab::Extensions;
+                }
             }
             Some(HistoryRowAction::ClearHistory) => self.clear_history(),
             None => {}
@@ -1102,7 +1127,7 @@ impl PerseidApp {
             .min_size(150.0)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(3)),
             )
             .show(ui, |ui| {
@@ -1119,7 +1144,7 @@ impl PerseidApp {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(3)),
             )
             .show(ui, |ui| {
@@ -1337,7 +1362,7 @@ mod decoder_transfer_tests {
     }
 
     #[test]
-    fn history_menus_send_captured_request_and_response_to_decoder() {
+    fn history_menus_send_captured_request_and_response_to_extensions_and_decoder() {
         for (menu, expected) in [
             ("Send to Decoder (request)", &[0, 255][..]),
             ("Send to Decoder (response)", &[254, 0][..]),
@@ -1391,6 +1416,8 @@ mod decoder_transfer_tests {
                 "Send to Comparer (response)",
                 "Send to Decoder (request)",
                 "Send to Decoder (response)",
+                "Send to Extensions (request)",
+                "Send to Extensions (response)",
                 "Add notes",
                 "Delete item",
                 "Clear history",
@@ -1415,6 +1442,26 @@ mod decoder_transfer_tests {
             assert!(app.inspector.open);
             assert_eq!(app.inspector.tab, inspector::SideTab::Notes);
             assert_eq!(app.selected, Some(1));
+            click(&ctx, &mut app, "/path", egui::PointerButton::Secondary);
+            let extension_menu = menu.replace("Decoder", "Extensions");
+            click(
+                &ctx,
+                &mut app,
+                &extension_menu,
+                egui::PointerButton::Primary,
+            );
+            assert_eq!(app.main_tab, MainTab::Extensions);
+            let output = frame(&ctx, &mut app, vec![]);
+            assert!(
+                label_pos(
+                    &output,
+                    "Message contains binary data. Paste UTF-8 text instead."
+                )
+                .is_some()
+            );
+            output.drop_without_applying_deltas();
+            app.main_tab = MainTab::Proxy;
+            frame(&ctx, &mut app, vec![]).drop_without_applying_deltas();
             click(&ctx, &mut app, "/path", egui::PointerButton::Secondary);
             click(&ctx, &mut app, menu, egui::PointerButton::Primary);
             click(&ctx, &mut app, "Append panel", egui::PointerButton::Primary);

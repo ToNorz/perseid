@@ -39,6 +39,21 @@ mod tests {
     }
 
     #[test]
+    fn appearance_is_an_app_preference_and_defaults_to_light() {
+        let mut app = crate::app::PerseidApp::test_app();
+        let mut storage = Storage::default();
+        assert_eq!(theme::Appearance::load(&storage), theme::Appearance::Light);
+        storage.set_string("perseid.appearance", "unknown".into());
+        assert_eq!(theme::Appearance::load(&storage), theme::Appearance::Light);
+        app.appearance = theme::Appearance::Dark;
+        eframe::App::save(&mut app, &mut storage);
+        assert_eq!(theme::Appearance::load(&storage), theme::Appearance::Dark);
+        app.appearance = theme::Appearance::Light;
+        eframe::App::save(&mut app, &mut storage);
+        assert_eq!(theme::Appearance::load(&storage), theme::Appearance::Light);
+    }
+
+    #[test]
     fn app_settings_save_only_geometry_not_the_shared_workspace() {
         let mut app = crate::app::PerseidApp::test_app();
         app.search.query = "sensitive captured message".to_owned();
@@ -406,7 +421,7 @@ impl UtilityWindow {
                     child.send_viewport_cmd(ViewportCommand::Focus);
                 }
                 egui::CentralPanel::default()
-                    .frame(egui::Frame::NONE.fill(theme::CANVAS).inner_margin(6))
+                    .frame(egui::Frame::NONE.fill(theme::canvas()).inner_margin(6))
                     .show(ui, |ui| contents(ui));
             }
         });

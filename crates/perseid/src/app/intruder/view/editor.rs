@@ -4,7 +4,7 @@ use std::ops::Range;
 
 use egui::text::{CCursor, CCursorRange};
 use egui::text_edit::TextEditState;
-use egui::{Color32, FontId, RichText, Stroke, TextEdit};
+use egui::{FontId, RichText, Stroke, TextEdit};
 
 use crate::theme;
 
@@ -18,14 +18,14 @@ impl PerseidApp {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(5)),
             )
             .show(ui, |ui| {
                 let state = &mut self.intruder;
                 let before = state.body_incomplete.then(|| state.request.clone());
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Request").strong().color(theme::TEXT));
+                    ui.label(RichText::new("Request").strong().color(theme::text()));
                     ui.label(
                         RichText::new(if state.body_escaped {
                             "editable raw message · body: \\xNN bytes, \\\\ backslash"
@@ -33,19 +33,19 @@ impl PerseidApp {
                             "editable raw message"
                         })
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             RichText::new("Ctrl+Enter starts or stops the attack")
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     });
                 });
                 if let Some(note) = &state.note {
                     ui.add_space(1.0);
-                    ui.label(RichText::new(note).small().color(theme::AMBER));
+                    ui.label(RichText::new(note).small().color(theme::amber()));
                 }
                 ui.add_space(2.0);
                 ui.separator();
@@ -54,8 +54,8 @@ impl PerseidApp {
                 let wrap = message_view::wrap_lines(ui);
 
                 egui::Frame::NONE
-                    .fill(Color32::WHITE)
-                    .stroke(Stroke::new(1.0, theme::BORDER))
+                    .fill(theme::editor())
+                    .stroke(Stroke::new(1.0, theme::border()))
                     .corner_radius(4.0)
                     .inner_margin(egui::Margin::same(8))
                     .show(ui, |ui| {
@@ -255,7 +255,7 @@ mod tests {
                             .job
                             .sections
                             .iter()
-                            .any(|section| section.format.background == theme::SEARCH_ACTIVE)
+                            .any(|section| section.format.background == theme::search_active())
                     );
                     assert!(
                         output
@@ -263,7 +263,7 @@ mod tests {
                             .job
                             .sections
                             .iter()
-                            .any(|section| section.format.background == theme::ACCENT_SOFT)
+                            .any(|section| section.format.background == theme::accent_soft())
                     );
                     heights.push(output.galley.size().y);
                 },

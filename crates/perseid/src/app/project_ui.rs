@@ -553,7 +553,7 @@ impl ProjectUi {
                             ui.label("A file already exists at:");
                             ui.label(
                                 RichText::new(path.display().to_string())
-                                    .color(theme::TEXT)
+                                    .color(theme::text())
                                     .strong(),
                             );
                             ui.add_space(6.0);
@@ -668,7 +668,11 @@ impl ProjectUi {
                 ui.set_min_width(420.0);
                 ui.label("The current temporary project has not been saved.");
                 ui.add_space(4.0);
-                ui.label(RichText::new(destination).small().color(theme::TEXT_MUTED));
+                ui.label(
+                    RichText::new(destination)
+                        .small()
+                        .color(theme::text_muted()),
+                );
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
                     if ui.button("Save…").clicked() {
@@ -906,6 +910,7 @@ fn main_tab_record(tab: MainTab) -> MainTabRecord {
         MainTab::Sequencer => MainTabRecord::Sequencer,
         MainTab::Decoder => MainTabRecord::Decoder,
         MainTab::Comparer => MainTabRecord::Comparer,
+        MainTab::Extensions => MainTabRecord::Extensions,
     }
 }
 
@@ -918,6 +923,7 @@ fn main_tab_from_record(tab: MainTabRecord) -> MainTab {
         MainTabRecord::Sequencer => MainTab::Sequencer,
         MainTabRecord::Decoder => MainTab::Decoder,
         MainTabRecord::Comparer => MainTab::Comparer,
+        MainTabRecord::Extensions => MainTab::Extensions,
     }
 }
 
@@ -1565,6 +1571,7 @@ impl PerseidApp {
         self.apply_proxy_settings();
         self.apply_repeater_workspace(&workspace.repeater, workspace.ui.repeater_active);
         self.apply_intruder_workspace(&workspace.intruder);
+        self.extensions.reset_workspace();
         self.apply_decoder_workspace(&workspace.decoder);
         self.apply_comparer_workspace(&workspace.comparer);
         self.apply_comparer_ui_workspace(&workspace.comparer_ui);
@@ -1676,31 +1683,31 @@ impl PerseidApp {
                     .file_name()
                     .map(|name| name.to_string_lossy().into_owned())
                     .unwrap_or_else(|| path.display().to_string());
-                ui.label(RichText::new(name).small().color(theme::TEXT_MUTED))
+                ui.label(RichText::new(name).small().color(theme::text_muted()))
                     .on_hover_text(format!("Project: {}", path.display()));
             }
             Some(ProjectMode::Temporary) => {
                 ui.label(
                     RichText::new(TEMPORARY_LABEL)
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 )
                 .on_hover_text(
                     "Captures live in memory only. Use File > Save Project As… to keep them.",
                 );
             }
             None => {
-                ui.colored_label(theme::RED, "project unavailable");
+                ui.colored_label(theme::red(), "project unavailable");
             }
         }
 
         if busy {
-            ui.colored_label(theme::AMBER, "project busy…");
+            ui.colored_label(theme::amber(), "project busy…");
         }
 
         if let Some(status) = &status {
             if let Some(error) = &status.last_error {
-                ui.colored_label(theme::RED, "project error")
+                ui.colored_label(theme::red(), "project error")
                     .on_hover_text(error);
             }
             let loss = status
@@ -1708,7 +1715,7 @@ impl PerseidApp {
                 .saturating_add(status.event_loss_count);
             if loss > 0 {
                 ui.colored_label(
-                    theme::AMBER,
+                    theme::amber(),
                     format!("{loss} capture records incomplete"),
                 )
                 .on_hover_text(
@@ -1717,7 +1724,7 @@ impl PerseidApp {
             }
             if status.retention_evictions > 0 {
                 ui.colored_label(
-                    theme::AMBER,
+                    theme::amber(),
                     format!("{} old records evicted", status.retention_evictions),
                 )
                 .on_hover_text(
@@ -1728,9 +1735,9 @@ impl PerseidApp {
 
         if let Some((text, error)) = notice {
             ui.label(RichText::new(text).small().color(if error {
-                theme::RED
+                theme::red()
             } else {
-                theme::GREEN
+                theme::green()
             }));
         }
     }

@@ -117,9 +117,9 @@ impl SequencerState {
         let capturing = self.capture_active();
         ui.horizontal(|ui| {
             if capturing {
-                let stop = Button::new(RichText::new("Stop capture").strong().color(theme::RED))
-                    .fill(theme::SURFACE)
-                    .stroke(Stroke::new(1.0, theme::BORDER))
+                let stop = Button::new(RichText::new("Stop capture").strong().color(theme::red()))
+                    .fill(theme::surface())
+                    .stroke(Stroke::new(1.0, theme::border()))
                     .min_size(Vec2::new(108.0, 26.0));
                 if ui.add(stop).clicked() {
                     self.stop_capture();
@@ -128,7 +128,7 @@ impl SequencerState {
                 ui.label(
                     RichText::new("Capturing new proxy responses")
                         .small()
-                        .color(theme::BLUE),
+                        .color(theme::blue()),
                 );
             } else if accent_button(ui, "Start live capture", 132.0).clicked() {
                 self.start_capture(history);
@@ -152,7 +152,7 @@ impl SequencerState {
             ui.label(
                 RichText::new("Capture settings")
                     .strong()
-                    .color(theme::TEXT),
+                    .color(theme::text()),
             );
             ui.add_space(3.0);
             capture_settings(ui, &mut self.settings);
@@ -171,7 +171,7 @@ impl SequencerState {
         ui.add_space(6.0);
 
         widgets::card(ui, |ui| {
-            ui.label(RichText::new("Analysis").strong().color(theme::TEXT));
+            ui.label(RichText::new("Analysis").strong().color(theme::text()));
             ui.add_space(4.0);
             ui.horizontal(|ui| {
                 ui.add_sized(
@@ -179,7 +179,7 @@ impl SequencerState {
                     Label::new(
                         RichText::new("Token format")
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     ),
                 );
                 egui::ComboBox::from_id_salt("perseid.sequencer.format")
@@ -201,7 +201,7 @@ impl SequencerState {
                     Label::new(
                         RichText::new("Significance level")
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     ),
                 );
                 egui::ComboBox::from_id_salt("perseid.sequencer.significance")
@@ -223,7 +223,7 @@ impl SequencerState {
                     Label::new(
                         RichText::new("Character tests")
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     ),
                 );
                 egui::ComboBox::from_id_salt("perseid.sequencer.characters")
@@ -249,13 +249,13 @@ impl SequencerState {
                     "Auto detects hexadecimal, Base64, then text. Character-level tests are skipped automatically when the sample has fewer than ten observations per symbol.",
                 )
                 .small()
-                .color(theme::TEXT_MUTED),
+                .color(theme::text_muted()),
             );
         });
         ui.add_space(8.0);
 
         widgets::card(ui, |ui| {
-            ui.label(RichText::new("Capture").strong().color(theme::TEXT));
+            ui.label(RichText::new("Capture").strong().color(theme::text()));
             ui.add_space(4.0);
             capture_settings(ui, &mut self.settings);
         });
@@ -280,7 +280,7 @@ impl SequencerState {
             ui.label(
                 RichText::new("Live capture and manual load share this sample.")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
         });
         feedback(ui, &self.feedback);
@@ -353,8 +353,8 @@ impl SequencerState {
 
     fn token_table(&self, ui: &mut egui::Ui, height: f32) {
         egui::Frame::NONE
-            .fill(theme::SURFACE)
-            .stroke(Stroke::new(1.0, theme::BORDER))
+            .fill(theme::surface())
+            .stroke(Stroke::new(1.0, theme::border()))
             .corner_radius(3.0)
             .inner_margin(Margin::symmetric(1, 1))
             .show(ui, |ui| {
@@ -375,7 +375,9 @@ impl SequencerState {
                     .header(20.0, |mut header| {
                         for title in ["#", "Length", "Token"] {
                             header.col(|ui| {
-                                ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                                ui.label(
+                                    RichText::new(title).strong().small().color(theme::text()),
+                                );
                             });
                         }
                     })
@@ -386,14 +388,14 @@ impl SequencerState {
                                 ui.label(
                                     RichText::new((index + 1).to_string())
                                         .small()
-                                        .color(theme::TEXT_MUTED),
+                                        .color(theme::text_muted()),
                                 );
                             });
                             row.col(|ui| {
                                 ui.label(
                                     RichText::new(token_length(&self.tokens[index]).to_string())
                                         .small()
-                                        .color(theme::TEXT_MUTED),
+                                        .color(theme::text_muted()),
                                 );
                             });
                             row.col(|ui| {
@@ -402,7 +404,7 @@ impl SequencerState {
                                         RichText::new(&self.tokens[index])
                                             .monospace()
                                             .small()
-                                            .color(theme::TEXT),
+                                            .color(theme::text()),
                                     )
                                     .truncate(),
                                 );
@@ -494,7 +496,11 @@ impl SequencerState {
             .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
             .default_width(520.0)
             .show(ctx, |ui| {
-                ui.label(RichText::new("File path").small().color(theme::TEXT_MUTED));
+                ui.label(
+                    RichText::new("File path")
+                        .small()
+                        .color(theme::text_muted()),
+                );
                 let response = ui.add(
                     TextEdit::singleline(&mut dialog.path)
                         .desired_width(f32::INFINITY)
@@ -504,7 +510,7 @@ impl SequencerState {
                     load = true;
                 }
                 if let Some(error) = &dialog.error {
-                    ui.label(RichText::new(error).small().color(theme::RED));
+                    ui.label(RichText::new(error).small().color(theme::red()));
                 }
                 ui.horizontal(|ui| {
                     if ui.button("Load").clicked() {
@@ -516,7 +522,7 @@ impl SequencerState {
                     ui.label(
                         RichText::new("One token per line. You can also drop a file here.")
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     );
                 });
             });
@@ -549,14 +555,26 @@ impl SequencerState {
 }
 
 fn page_header(ui: &mut egui::Ui, title: &str, description: &str) {
-    ui.label(RichText::new(title).size(15.0).strong().color(theme::TEXT));
-    ui.add(Label::new(RichText::new(description).small().color(theme::TEXT_MUTED)).wrap());
+    ui.label(
+        RichText::new(title)
+            .size(15.0)
+            .strong()
+            .color(theme::text()),
+    );
+    ui.add(
+        Label::new(
+            RichText::new(description)
+                .small()
+                .color(theme::text_muted()),
+        )
+        .wrap(),
+    );
 }
 
 fn accent_button(ui: &mut egui::Ui, label: &str, width: f32) -> egui::Response {
-    let button = Button::new(RichText::new(label).strong().color(Color32::WHITE))
-        .fill(theme::ACCENT_DARK)
-        .stroke(Stroke::new(1.0, theme::ACCENT_DARK))
+    let button = Button::new(RichText::new(label).strong().color(theme::on_accent()))
+        .fill(theme::accent_strong())
+        .stroke(Stroke::new(1.0, theme::accent_strong()))
         .min_size(Vec2::new(width, 26.0));
     ui.add(button)
 }
@@ -565,9 +583,9 @@ fn feedback(ui: &mut egui::Ui, feedback: &Option<Feedback>) {
     if let Some(feedback) = feedback {
         ui.add_space(3.0);
         let color = if feedback.error {
-            theme::RED
+            theme::red()
         } else {
-            theme::GREEN
+            theme::green()
         };
         ui.add(Label::new(RichText::new(&feedback.text).small().color(color)).wrap());
     }
@@ -577,9 +595,9 @@ fn stat_line(ui: &mut egui::Ui, label: &str, value: &str) {
     ui.horizontal(|ui| {
         ui.add_sized(
             [112.0, 16.0],
-            Label::new(RichText::new(label).small().color(theme::TEXT_MUTED)),
+            Label::new(RichText::new(label).small().color(theme::text_muted())),
         );
-        ui.label(RichText::new(value).small().color(theme::TEXT));
+        ui.label(RichText::new(value).small().color(theme::text()));
     });
 }
 
@@ -590,7 +608,7 @@ fn capture_settings(ui: &mut egui::Ui, settings: &mut super::state::SequencerSet
             Label::new(
                 RichText::new("Capture regex")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             ),
         );
         ui.add(
@@ -605,7 +623,7 @@ fn capture_settings(ui: &mut egui::Ui, settings: &mut super::state::SequencerSet
             Label::new(
                 RichText::new("Capture from")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             ),
         );
         egui::ComboBox::from_id_salt("perseid.sequencer.capture_part")
@@ -623,7 +641,7 @@ fn capture_settings(ui: &mut egui::Ui, settings: &mut super::state::SequencerSet
             "Live capture watches responses that finish after Start. To capture one existing response, right-click its row in Proxy HTTP history and choose Send response to Sequencer.",
         )
         .small()
-        .color(theme::TEXT_MUTED),
+        .color(theme::text_muted()),
     );
 }
 
@@ -656,7 +674,7 @@ fn summary_tab(ui: &mut egui::Ui, analysis: &Analysis) {
     ));
     if let Some(reason) = analysis.character.skipped_reason() {
         ui.add_space(4.0);
-        ui.add(Label::new(RichText::new(reason).small().color(theme::RED)).wrap());
+        ui.add(Label::new(RichText::new(reason).small().color(theme::red())).wrap());
     }
     if analysis.truncated {
         ui.add_space(3.0);
@@ -666,7 +684,7 @@ fn summary_tab(ui: &mut egui::Ui, analysis: &Analysis) {
                     "The sample was truncated to keep the analysis bounded; the result covers the first part of each token.",
                 )
                 .small()
-                .color(theme::AMBER),
+                .color(theme::amber()),
             )
             .wrap(),
         );
@@ -680,7 +698,7 @@ fn summary_tab(ui: &mut egui::Ui, analysis: &Analysis) {
                 "The chart shows the number of bits of effective entropy at each significance level, based on all tests. Each level defines a minimum probability of the observed results occurring if the sample is randomly generated. Using a lower significance level means stronger evidence is required to reject the hypothesis that the sample is random.",
             )
             .small()
-            .color(theme::TEXT_MUTED),
+            .color(theme::text_muted()),
         )
         .wrap(),
     );
@@ -695,7 +713,7 @@ fn summary_tab(ui: &mut egui::Ui, analysis: &Analysis) {
             format_bits(analysis.total_possible_bits)
         ))
         .small()
-        .color(theme::TEXT_MUTED),
+        .color(theme::text_muted()),
     );
 
     ui.add_space(14.0);
@@ -711,7 +729,7 @@ fn summary_tab(ui: &mut egui::Ui, analysis: &Analysis) {
                 "Note that statistical tests provide only an indicative guide to the randomness of the sampled data. Results obtained may contain false positives and negatives, and may not correspond to the practical predictability of the tokens sampled.",
             )
             .small()
-            .color(theme::TEXT_MUTED),
+            .color(theme::text_muted()),
         )
         .wrap(),
     );
@@ -738,7 +756,7 @@ fn character_tab(ui: &mut egui::Ui, analysis: &Analysis) {
     section_heading(ui, "Character-level analysis");
     match &analysis.character {
         CharacterAnalysis::Skipped { reason } => {
-            ui.add(Label::new(RichText::new(reason).small().color(theme::RED)).wrap());
+            ui.add(Label::new(RichText::new(reason).small().color(theme::red())).wrap());
             ui.add_space(6.0);
             ui.add(
                 Label::new(
@@ -746,7 +764,7 @@ fn character_tab(ui: &mut egui::Ui, analysis: &Analysis) {
                         "Character-level tests compare how each character position varies across the sample, and whether adjacent characters are independent. They need many observations per symbol, so a small sample is analyzed at the bit level instead.",
                     )
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
                 )
                 .wrap(),
             );
@@ -772,7 +790,7 @@ fn character_result(ui: &mut egui::Ui, analysis: &Analysis, result: &CharacterRe
     ));
     if result.transition_tests == 0 {
         if let Some(note) = &result.transition_note {
-            ui.label(RichText::new(note).small().color(theme::TEXT_MUTED));
+            ui.label(RichText::new(note).small().color(theme::text_muted()));
         }
     } else {
         ui.label(format!(
@@ -790,7 +808,7 @@ fn character_result(ui: &mut egui::Ui, analysis: &Analysis, result: &CharacterRe
                     "Character-level analysis was forced on a small sample. Treat the result as indicative rather than conclusive.",
                 )
                 .small()
-                .color(theme::AMBER),
+                .color(theme::amber()),
             )
             .wrap(),
         );
@@ -817,7 +835,7 @@ fn bit_tab(ui: &mut egui::Ui, analysis: &Analysis) {
                     "Bit-level analysis was disabled in the analysis settings. Enable it and re-run the analysis to examine the decoded token bytes.",
                 )
                 .small()
-                .color(theme::TEXT_MUTED),
+                .color(theme::text_muted()),
             )
             .wrap(),
         );
@@ -867,7 +885,7 @@ fn bit_result(ui: &mut egui::Ui, analysis: &Analysis, bit: &BitAnalysis) {
                     shown.join(", ")
                 ))
                 .small()
-                .color(theme::RED),
+                .color(theme::red()),
             )
             .wrap(),
         );
@@ -898,7 +916,7 @@ fn bit_result(ui: &mut egui::Ui, analysis: &Analysis, bit: &BitAnalysis) {
                 }
             ))
             .small()
-            .color(theme::TEXT_MUTED),
+            .color(theme::text_muted()),
         )
         .wrap(),
     );
@@ -918,7 +936,7 @@ fn analysis_settings_tab(
                 "Change how the sample is interpreted or which tests run, then re-run the analysis. The current result stays visible until the new analysis completes.",
             )
             .small()
-            .color(theme::TEXT_MUTED),
+            .color(theme::text_muted()),
         )
         .wrap(),
     );
@@ -930,7 +948,7 @@ fn analysis_settings_tab(
             Label::new(
                 RichText::new("Token format")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             ),
         );
         egui::ComboBox::from_id_salt("perseid.sequencer.result.format")
@@ -944,7 +962,7 @@ fn analysis_settings_tab(
         ui.label(
             RichText::new(format!("Detected: {}", analysis.format.label()))
                 .small()
-                .color(theme::TEXT_MUTED),
+                .color(theme::text_muted()),
         );
     });
     ui.horizontal(|ui| {
@@ -953,7 +971,7 @@ fn analysis_settings_tab(
             Label::new(
                 RichText::new("Significance level")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             ),
         );
         egui::ComboBox::from_id_salt("perseid.sequencer.result.significance")
@@ -975,7 +993,7 @@ fn analysis_settings_tab(
             Label::new(
                 RichText::new("Character tests")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             ),
         );
         egui::ComboBox::from_id_salt("perseid.sequencer.result.characters")
@@ -995,7 +1013,7 @@ fn analysis_settings_tab(
             Label::new(
                 RichText::new("Settings have changed. Re-run the analysis to apply them.")
                     .small()
-                    .color(theme::AMBER),
+                    .color(theme::amber()),
             )
             .wrap(),
         );
@@ -1013,7 +1031,7 @@ fn analysis_settings_tab(
                 analysis.sample_size, analysis.source
             ))
             .small()
-            .color(theme::TEXT_MUTED),
+            .color(theme::text_muted()),
         );
     });
 
@@ -1024,20 +1042,20 @@ fn analysis_settings_tab(
         .spacing([18.0, 4.0])
         .striped(true)
         .show(ui, |ui| {
-            ui.label(RichText::new("Rating").small().color(theme::TEXT_MUTED));
+            ui.label(RichText::new("Rating").small().color(theme::text_muted()));
             ui.label(analysis.rating.label());
             ui.end_row();
             ui.label(
                 RichText::new("Reliability")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             ui.label(analysis.reliability.label());
             ui.end_row();
             ui.label(
                 RichText::new("Primary estimate")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             ui.label(format!(
                 "{} analysis, {} bits",
@@ -1045,7 +1063,7 @@ fn analysis_settings_tab(
                 format_bits(analysis.primary_entropy)
             ));
             ui.end_row();
-            ui.label(RichText::new("Format").small().color(theme::TEXT_MUTED));
+            ui.label(RichText::new("Format").small().color(theme::text_muted()));
             ui.label(analysis.format.label());
             ui.end_row();
         });
@@ -1053,7 +1071,12 @@ fn analysis_settings_tab(
 }
 
 fn section_heading(ui: &mut egui::Ui, title: &str) {
-    ui.label(RichText::new(title).size(13.0).strong().color(theme::TEXT));
+    ui.label(
+        RichText::new(title)
+            .size(13.0)
+            .strong()
+            .color(theme::text()),
+    );
     ui.add_space(2.0);
 }
 
@@ -1087,23 +1110,23 @@ fn entropy_chart(ui: &mut egui::Ui, entropy: &[EntropyPoint], possible_bits: f64
         let x = left + plot_width * fraction;
         painter.line_segment(
             [egui::pos2(x, top), egui::pos2(x, bottom)],
-            Stroke::new(1.0, theme::BORDER),
+            Stroke::new(1.0, theme::border()),
         );
         painter.text(
             egui::pos2(x, bottom + 5.0),
             Align2::CENTER_TOP,
             format_bits(axis_max * division as f64 / divisions as f64),
             muted.clone(),
-            theme::TEXT_MUTED,
+            theme::text_muted(),
         );
     }
     painter.line_segment(
         [egui::pos2(left, top), egui::pos2(left, bottom)],
-        Stroke::new(1.0, theme::TEXT_MUTED),
+        Stroke::new(1.0, theme::text_muted()),
     );
     painter.line_segment(
         [egui::pos2(left, bottom), egui::pos2(right, bottom)],
-        Stroke::new(1.0, theme::TEXT_MUTED),
+        Stroke::new(1.0, theme::text_muted()),
     );
 
     for (index, point) in entropy.iter().enumerate() {
@@ -1114,7 +1137,7 @@ fn entropy_chart(ui: &mut egui::Ui, entropy: &[EntropyPoint], possible_bits: f64
             Align2::RIGHT_CENTER,
             point.significance.chart_label(),
             label_font.clone(),
-            theme::TEXT,
+            theme::text(),
         );
         let bar_width = plot_width * (point.bits / axis_max).clamp(0.0, 1.0) as f32;
         painter.rect_filled(
@@ -1123,20 +1146,20 @@ fn entropy_chart(ui: &mut egui::Ui, entropy: &[EntropyPoint], possible_bits: f64
                 Vec2::new(bar_width.max(1.0), bar_height),
             ),
             2.0,
-            theme::BLUE,
+            theme::blue(),
         );
     }
 
     let axis_label = painter.layout_no_wrap(
         "Number of bits of entropy".to_string(),
         FontId::proportional(11.0),
-        theme::TEXT_MUTED,
+        theme::text_muted(),
     );
     painter.add(
         egui::epaint::TextShape::new(
             egui::pos2((left + right) * 0.5, bottom + 20.0),
             axis_label,
-            theme::TEXT_MUTED,
+            theme::text_muted(),
         )
         .with_angle_and_anchor(0.0, Align2::CENTER_TOP),
     );
@@ -1144,13 +1167,13 @@ fn entropy_chart(ui: &mut egui::Ui, entropy: &[EntropyPoint], possible_bits: f64
     let y_label = painter.layout_no_wrap(
         "Significance level".to_string(),
         FontId::proportional(11.0),
-        theme::TEXT_MUTED,
+        theme::text_muted(),
     );
     painter.add(
         egui::epaint::TextShape::new(
             egui::pos2(rect.left() + 12.0, (top + bottom) * 0.5),
             y_label,
-            theme::TEXT_MUTED,
+            theme::text_muted(),
         )
         .with_angle_and_anchor(-FRAC_PI_2, Align2::CENTER_CENTER),
     );
@@ -1180,7 +1203,7 @@ fn entropy_table(ui: &mut egui::Ui, id_salt: &str, entropy: &[EntropyPoint], pos
         .striped(true)
         .show(ui, |ui| {
             for title in ["Significance", "Effective entropy", "Share"] {
-                ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                ui.label(RichText::new(title).strong().small().color(theme::text()));
             }
             ui.end_row();
             for point in entropy {
@@ -1211,7 +1234,7 @@ fn global_tests_table(ui: &mut egui::Ui, tests: &[TestResult], significance: Sig
         .header(20.0, |mut header| {
             for title in ["Test", "Result", "p-value", "Detail"] {
                 header.col(|ui| {
-                    ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                    ui.label(RichText::new(title).strong().small().color(theme::text()));
                 });
             }
         })
@@ -1219,7 +1242,7 @@ fn global_tests_table(ui: &mut egui::Ui, tests: &[TestResult], significance: Sig
             for test in tests {
                 body.row(20.0, |mut row| {
                     row.col(|ui| {
-                        ui.label(RichText::new(test.name).small().color(theme::TEXT));
+                        ui.label(RichText::new(test.name).small().color(theme::text()));
                     });
                     row.col(|ui| {
                         let (label, color) = test_status(test, significance);
@@ -1231,13 +1254,15 @@ fn global_tests_table(ui: &mut egui::Ui, tests: &[TestResult], significance: Sig
                             RichText::new(value)
                                 .monospace()
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     });
                     row.col(|ui| {
                         ui.add(
                             Label::new(
-                                RichText::new(&test.detail).small().color(theme::TEXT_MUTED),
+                                RichText::new(&test.detail)
+                                    .small()
+                                    .color(theme::text_muted()),
                             )
                             .truncate(),
                         );
@@ -1249,13 +1274,13 @@ fn global_tests_table(ui: &mut egui::Ui, tests: &[TestResult], significance: Sig
 
 fn test_status(test: &TestResult, significance: Significance) -> (&'static str, Color32) {
     if test.informational {
-        ("Info", theme::BLUE)
+        ("Info", theme::blue())
     } else if test.skipped {
-        ("Skipped", theme::TEXT_MUTED)
+        ("Skipped", theme::text_muted())
     } else if test.passed_at(significance) == Some(true) {
-        ("Pass", theme::GREEN)
+        ("Pass", theme::green())
     } else {
-        ("Fail", theme::RED)
+        ("Fail", theme::red())
     }
 }
 
@@ -1551,13 +1576,19 @@ mod tests {
     fn test_status_distinguishes_every_result_kind() {
         let significance = Significance::OnePercent;
         let tests = global_tests();
-        assert_eq!(test_status(&tests[0], significance), ("Pass", theme::GREEN));
+        assert_eq!(
+            test_status(&tests[0], significance),
+            ("Pass", theme::green())
+        );
         assert_eq!(
             test_status(&tests[1], significance),
-            ("Skipped", theme::TEXT_MUTED)
+            ("Skipped", theme::text_muted())
         );
-        assert_eq!(test_status(&tests[2], significance), ("Info", theme::BLUE));
-        assert_eq!(test_status(&tests[3], significance), ("Fail", theme::RED));
+        assert_eq!(
+            test_status(&tests[2], significance),
+            ("Info", theme::blue())
+        );
+        assert_eq!(test_status(&tests[3], significance), ("Fail", theme::red()));
     }
 
     #[test]

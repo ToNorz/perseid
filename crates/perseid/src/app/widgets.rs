@@ -47,9 +47,9 @@ pub(super) fn search_button(ui: &mut egui::Ui, selected: bool) -> egui::Response
     if ui.is_rect_visible(rect) {
         let hovered = response.hovered();
         let fill = if selected {
-            theme::ACCENT_SOFT
+            theme::accent_soft()
         } else if hovered {
-            theme::ACCENT_WASH
+            theme::accent_wash()
         } else {
             Color32::TRANSPARENT
         };
@@ -61,15 +61,15 @@ pub(super) fn search_button(ui: &mut egui::Ui, selected: bool) -> egui::Response
             ui.painter().rect_stroke(
                 rect.shrink(1.0),
                 egui::CornerRadius::same(4),
-                Stroke::new(1.0, theme::ACCENT_DARK),
+                Stroke::new(1.0, theme::accent_strong()),
                 egui::StrokeKind::Inside,
             );
         }
 
         let color = if selected {
-            theme::ACCENT_DARK
+            theme::accent_strong()
         } else {
-            theme::TEXT_MUTED
+            theme::text_muted()
         };
         let center = rect.center() + egui::vec2(-1.5, -1.5);
         ui.painter()
@@ -90,9 +90,9 @@ pub(super) fn settings_button(ui: &mut egui::Ui, selected: bool) -> egui::Respon
     let (rect, response) = ui.allocate_exact_size(egui::vec2(28.0, 28.0), egui::Sense::click());
     if ui.is_rect_visible(rect) {
         let fill = if selected {
-            theme::ACCENT_SOFT
+            theme::accent_soft()
         } else if response.hovered() {
-            theme::ACCENT_WASH
+            theme::accent_wash()
         } else {
             Color32::TRANSPARENT
         };
@@ -103,7 +103,7 @@ pub(super) fn settings_button(ui: &mut egui::Ui, selected: bool) -> egui::Respon
             ui.painter().rect_stroke(
                 rect.shrink(1.0),
                 4,
-                Stroke::new(1.0, theme::ACCENT_DARK),
+                Stroke::new(1.0, theme::accent_strong()),
                 egui::StrokeKind::Inside,
             );
         }
@@ -111,12 +111,12 @@ pub(super) fn settings_button(ui: &mut egui::Ui, selected: bool) -> egui::Respon
             ui.painter(),
             rect.center(),
             if selected {
-                theme::ACCENT_DARK
+                theme::accent_strong()
             } else {
-                theme::TEXT_MUTED
+                theme::text_muted()
             },
             if fill == Color32::TRANSPARENT {
-                theme::SURFACE
+                theme::surface()
             } else {
                 fill
             },
@@ -149,7 +149,7 @@ pub(super) fn section_bar(ui: &mut egui::Ui, id_salt: &str, add_tabs: impl FnOnc
     egui::Panel::top(id_salt)
         .frame(
             egui::Frame::NONE
-                .fill(theme::SURFACE)
+                .fill(theme::surface())
                 .inner_margin(egui::Margin::symmetric(10, 4)),
         )
         .show(ui, |ui| {
@@ -167,7 +167,7 @@ fn tab_button(
     let font = egui::FontId::proportional(style.font_size);
     let measured = ui
         .painter()
-        .layout_no_wrap(label.to_owned(), font.clone(), theme::TEXT);
+        .layout_no_wrap(label.to_owned(), font.clone(), theme::text());
     let icon_width = if with_gear { 13.0 } else { 0.0 };
     let content_width = measured.size().x + icon_width;
     let desired = egui::vec2(
@@ -179,11 +179,11 @@ fn tab_button(
     if ui.is_rect_visible(rect) {
         let hovered = response.hovered();
         let fill = if hovered && !selected {
-            theme::ACCENT_WASH
+            theme::accent_wash()
         } else {
             Color32::TRANSPARENT
         };
-        let text_color = theme::TEXT;
+        let text_color = theme::text();
 
         let painter = ui.painter();
         let corner_radius = egui::CornerRadius::same(style.corner_radius);
@@ -195,13 +195,13 @@ fn tab_button(
                 egui::pos2(rect.left() + 1.0, rect.bottom() - 2.0),
                 egui::pos2(rect.right() - 1.0, rect.bottom()),
             );
-            painter.rect_filled(underline, egui::CornerRadius::same(1), theme::ACCENT);
+            painter.rect_filled(underline, egui::CornerRadius::same(1), theme::accent());
         }
         if response.has_focus() {
             painter.rect_stroke(
                 rect.shrink(1.0),
                 corner_radius,
-                Stroke::new(1.0, theme::ACCENT_DARK),
+                Stroke::new(1.0, theme::accent_strong()),
                 egui::StrokeKind::Inside,
             );
         }
@@ -209,7 +209,7 @@ fn tab_button(
         let content_left = rect.center().x - content_width * 0.5;
         if with_gear {
             let hole = if fill == Color32::TRANSPARENT {
-                theme::SURFACE
+                theme::surface()
             } else {
                 fill
             };
@@ -274,8 +274,8 @@ pub(super) fn page_pad<R>(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui
 
 pub(super) fn card<R>(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui::Ui) -> R) -> R {
     egui::Frame::NONE
-        .fill(theme::SURFACE)
-        .stroke(Stroke::new(1.0, theme::BORDER))
+        .fill(theme::surface())
+        .stroke(Stroke::new(1.0, theme::border()))
         .corner_radius(4.0)
         .inner_margin(egui::Margin::same(10))
         .show(ui, |ui| {
@@ -288,9 +288,14 @@ pub(super) fn card<R>(ui: &mut egui::Ui, add_contents: impl FnOnce(&mut egui::Ui
 pub(super) fn empty_state(ui: &mut egui::Ui, title: &str, body: &str) {
     ui.add_space(22.0);
     ui.vertical_centered(|ui| {
-        ui.label(RichText::new(title).size(14.0).strong().color(theme::TEXT));
+        ui.label(
+            RichText::new(title)
+                .size(14.0)
+                .strong()
+                .color(theme::text()),
+        );
         ui.add_space(3.0);
-        ui.label(RichText::new(body).color(theme::TEXT_MUTED));
+        ui.label(RichText::new(body).color(theme::text_muted()));
     });
 }
 

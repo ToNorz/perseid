@@ -153,7 +153,8 @@ stopping the current proxy. Physical file-size caps, compaction, and
 recent projects remain planned. Normal quit prompts for unsaved temporary work
 and waits asynchronously for acknowledged saved-workspace writes; see
 [exit guarantees](project-exit-guarantees.md). WebSocket interception and
-live-connection replay are implemented; a native extension point is not.
+live-connection replay are implemented. [Local extensions](workbench.md#extensions)
+operate on text supplied by the user through a bounded sequence of transforms.
 Proxy, Repeater, and Intruder network operations run off the UI thread. Proxy
 capture events use a bounded, lossy
 channel with a drop counter; the project writer has its own bounded queue and
@@ -176,15 +177,14 @@ lets users keep their normal browser, extensions, and devtools.
 
 The workspace follows Burp's tool organization so existing users can find
 familiar surfaces immediately: **Target**, **Proxy**, **Intruder**,
-**Repeater**, **Sequencer**, **Decoder**, and **Comparer**, in that order.
+**Repeater**, **Sequencer**, **Decoder**, **Comparer**, and **Extensions**, in that order.
 **Proxy > HTTP history** is the default landing view because it is the live
 capture surface; **Proxy > WebSockets history** sits beside it for complete
 message-level WebSocket traffic.
 
-The visual language is a warm, low-contrast light theme: near-white surfaces,
-pale orange selection states, and a burnt-orange accent. The palette lives in
-one theme module so future views stay consistent. HiDPI text and controls are
-first-class requirements, not an afterthought.
+The default light theme uses warm near-white surfaces. Dark mode pairs charcoal
+surfaces with light text. Both share orange accents and a central palette for
+standard widgets, custom controls, and message highlighting.
 
 Tools are not presented as working controls before their engines exist.
 **Sequencer** is a real token-randomness workspace: manual and live sampling,
@@ -309,8 +309,8 @@ Perseid is not trying to:
 - Build a browser engine, embed Chromium, or ship a full JavaScript crawler.
 - Automatically exploit discovered issues.
 - Run unattended scans against arbitrary hosts.
-- Provide binary compatibility with Java Burp extensions (BApps). A native
-  extension point is planned after core parity.
+- Provide binary compatibility with Java Burp extensions (BApps). Perseid
+  supports declarative JSON extensions.
 
 See [Burp parity](burp-parity.md) for current capabilities and longer-term goals and
 [Roadmap](roadmap.md) for sequencing.

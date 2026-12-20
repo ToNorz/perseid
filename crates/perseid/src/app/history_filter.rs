@@ -644,7 +644,7 @@ impl PerseidApp {
                                 "Display filters hide rows without deleting captured exchanges.",
                             )
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                         );
                         ui.add_space(8.0);
 
@@ -714,7 +714,7 @@ impl PerseidApp {
                                             "Invalid regular expression; the search is ignored until it is fixed.",
                                         )
                                         .small()
-                                        .color(theme::RED),
+                                        .color(theme::red()),
                                     );
                                 }
                             });
@@ -758,7 +758,7 @@ impl PerseidApp {
                                 "Filters only change what is displayed. Hidden exchanges remain in the history and the project.",
                             )
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                         );
                         ui.add_space(6.0);
                         ui.separator();
@@ -789,9 +789,9 @@ impl PerseidApp {
                                         [118.0, 28.0],
                                         egui::Button::new(
                                             RichText::new("Apply & close")
-                                                .color(Color32::WHITE),
+                                                .color(theme::on_accent()),
                                         )
-                                        .fill(theme::ACCENT),
+                                        .fill(theme::accent()),
                                     )
                                     .clicked()
                                 {
@@ -847,22 +847,22 @@ fn history_filter_bar(ui: &mut egui::Ui, width: f32, summary: &str) -> Response 
         ui.allocate_exact_size(Vec2::new(width, FILTER_BAR_HEIGHT), Sense::click());
     if ui.is_rect_visible(rect) {
         let fill = if response.hovered() {
-            theme::ACCENT_WASH
+            theme::accent_wash()
         } else {
-            theme::SURFACE_TINT
+            theme::surface_tint()
         };
         ui.painter().rect_filled(rect, CornerRadius::same(3), fill);
         ui.painter().rect_stroke(
             rect,
             CornerRadius::same(3),
-            Stroke::new(1.0, theme::BORDER),
+            Stroke::new(1.0, theme::border()),
             egui::StrokeKind::Inside,
         );
         let icon = Rect::from_center_size(
             egui::pos2(rect.left() + 15.0, rect.center().y),
             Vec2::splat(13.0),
         );
-        paint_funnel(ui.painter(), icon, theme::TEXT_MUTED);
+        paint_funnel(ui.painter(), icon, theme::text_muted());
 
         let text_rect = Rect::from_min_max(
             egui::pos2(rect.left() + 28.0, rect.top() + 2.0),
@@ -872,22 +872,22 @@ fn history_filter_bar(ui: &mut egui::Ui, width: f32, summary: &str) -> Response 
         let galley = painter.layout_no_wrap(
             summary.to_owned(),
             FontId::proportional(11.5),
-            theme::TEXT_MUTED,
+            theme::text_muted(),
         );
         painter.galley(
             egui::pos2(text_rect.left(), rect.center().y - galley.size().y * 0.5),
             galley,
-            theme::TEXT_MUTED,
+            theme::text_muted(),
         );
 
         let caret = egui::pos2(rect.right() - 12.0, rect.center().y);
         ui.painter().line_segment(
             [caret + Vec2::new(-3.5, -1.5), caret + Vec2::new(0.0, 2.0)],
-            Stroke::new(1.2, theme::TEXT_MUTED),
+            Stroke::new(1.2, theme::text_muted()),
         );
         ui.painter().line_segment(
             [caret + Vec2::new(0.0, 2.0), caret + Vec2::new(3.5, -1.5)],
-            Stroke::new(1.2, theme::TEXT_MUTED),
+            Stroke::new(1.2, theme::text_muted()),
         );
     }
     response
@@ -921,11 +921,11 @@ fn paint_funnel(painter: &egui::Painter, rect: Rect, color: Color32) {
 fn history_search_field(ui: &mut egui::Ui, text: &mut String, id: egui::Id) -> bool {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(242.0, FILTER_BAR_HEIGHT), Sense::hover());
     ui.painter()
-        .rect_filled(rect, CornerRadius::same(3), Color32::WHITE);
+        .rect_filled(rect, CornerRadius::same(3), theme::editor());
     ui.painter().rect_stroke(
         rect,
         CornerRadius::same(3),
-        Stroke::new(1.0, theme::BORDER),
+        Stroke::new(1.0, theme::border()),
         egui::StrokeKind::Inside,
     );
 
@@ -961,12 +961,12 @@ fn history_search_field(ui: &mut egui::Ui, text: &mut String, id: egui::Id) -> b
     }
 
     if text.is_empty() {
-        paint_magnifier(ui.painter(), action_rect, theme::TEXT_MUTED);
+        paint_magnifier(ui.painter(), action_rect, theme::text_muted());
         action.on_hover_text("Focus the history filter (Ctrl+F)");
     } else {
         let center = action_rect.center();
         let arm = 4.0;
-        let stroke = Stroke::new(1.3, theme::TEXT_MUTED);
+        let stroke = Stroke::new(1.3, theme::text_muted());
         ui.painter().line_segment(
             [center + Vec2::new(-arm, -arm), center + Vec2::new(arm, arm)],
             stroke,
@@ -993,7 +993,7 @@ fn filter_switch(ui: &mut egui::Ui, enabled: &mut bool) -> Response {
     let font = FontId::proportional(11.5);
     let galley = ui
         .painter()
-        .layout_no_wrap("Filter on".to_owned(), font.clone(), theme::TEXT);
+        .layout_no_wrap("Filter on".to_owned(), font.clone(), theme::text());
     let width = FILTER_SWITCH_WIDTH + 7.0 + galley.size().x + 2.0;
     let (rect, mut response) =
         ui.allocate_exact_size(Vec2::new(width, FILTER_BAR_HEIGHT), Sense::click());
@@ -1003,9 +1003,9 @@ fn filter_switch(ui: &mut egui::Ui, enabled: &mut bool) -> Response {
             Vec2::new(FILTER_SWITCH_WIDTH, FILTER_SWITCH_HEIGHT),
         );
         let fill = if *enabled {
-            theme::ACCENT
+            theme::accent()
         } else {
-            theme::BORDER
+            theme::border()
         };
         ui.painter().rect_filled(track, CornerRadius::same(8), fill);
         let knob_x = if *enabled {
@@ -1013,14 +1013,17 @@ fn filter_switch(ui: &mut egui::Ui, enabled: &mut bool) -> Response {
         } else {
             track.left() + 8.0
         };
-        ui.painter()
-            .circle_filled(egui::pos2(knob_x, track.center().y), 6.0, Color32::WHITE);
+        ui.painter().circle_filled(
+            egui::pos2(knob_x, track.center().y),
+            6.0,
+            theme::on_accent(),
+        );
         ui.painter().text(
             egui::pos2(track.right() + 7.0, rect.center().y),
             Align2::LEFT_CENTER,
             "Filter on",
             font,
-            theme::TEXT,
+            theme::text(),
         );
     }
     if response.clicked() {
@@ -1048,13 +1051,13 @@ fn fieldset(ui: &mut egui::Ui, title: &str, add_contents: impl FnOnce(&mut egui:
     ui.painter().rect_stroke(
         rect,
         CornerRadius::same(2),
-        Stroke::new(1.0, theme::BORDER),
+        Stroke::new(1.0, theme::border()),
         egui::StrokeKind::Inside,
     );
     let galley = ui.painter().layout_no_wrap(
         title.to_owned(),
         FontId::proportional(12.0),
-        theme::TEXT_MUTED,
+        theme::text_muted(),
     );
     let title_pos = egui::pos2(rect.left() + 10.0, rect.top() - galley.size().y * 0.5);
     ui.painter().rect_filled(
@@ -1063,9 +1066,9 @@ fn fieldset(ui: &mut egui::Ui, title: &str, add_contents: impl FnOnce(&mut egui:
             galley.size() + Vec2::new(8.0, 0.0),
         ),
         0.0,
-        theme::SURFACE,
+        theme::surface(),
     );
-    ui.painter().galley(title_pos, galley, theme::TEXT_MUTED);
+    ui.painter().galley(title_pos, galley, theme::text_muted());
 }
 
 #[cfg(test)]

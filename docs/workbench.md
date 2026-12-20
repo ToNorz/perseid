@@ -18,10 +18,17 @@ messages. Only test local labs or systems you are explicitly authorized to test.
 | **Sequencer** | Token sampling and character- or bit-level randomness analysis. |
 | **Decoder** | Local encoding, decoding, hashing, and layered transformations. |
 | **Comparer** | Word- or byte-level diffs between any two requests, responses, or loaded messages. |
+| **[Extensions](#extensions)** | Install tools from the offline marketplace or build custom text transformations. |
 
-See the [screenshot gallery](screenshots.md) for each tab. The app opens on
+See the [screenshot gallery](screenshots.md) for examples. The app opens on
 **Proxy > HTTP history**. The top-toolbar magnifier opens the cross-history
 [search window](#search-captured-traffic) without switching tabs.
+
+## Appearance
+
+Open the **Settings** gear beside Search and choose **Light** or **Dark** under
+**Appearance**. Perseid applies the change immediately and remembers it across
+restarts for all projects on this device. The default is **Light**.
 
 ## Projects and persistence
 
@@ -859,6 +866,61 @@ existing history. Persistent projects save the token sample, settings, last
 analysis source, and result-window state; the analysis is recomputed when the
 project opens. Live capture is not resumed.
 
+## Extensions
+
+**Documentation on GitHub** opens this guide in your default browser. On the
+Custom tab it opens the [builder instructions](#build-a-custom-extension).
+Use **Copy link** to open the guide on another device or in a different browser.
+
+1. In **Extensions → Marketplace**, search for a tool and click **Add**.
+   The curated catalog includes JSON formatter, Query parameters, Header
+   viewer, Cookie viewer, Base64 reader, and Unique lines.
+2. Click **Use** and paste text. You can also right-click a row in **Proxy →
+   HTTP history** and choose **Send to Extensions (request)** or **Send to
+   Extensions (response)**. This replaces the input with a reconstructed
+   message head and captured body bytes.
+3. Choose an enabled tool, click **Run**, and use **Copy output** to take the
+   result elsewhere. The original exchange stays unchanged.
+4. Use **Installed** to disable, re-enable, or remove a tool. Save a copy of
+   custom JSON before removing it.
+
+### Build a custom extension
+
+Click **Customize** on a tool to start from a copy, or open **Custom** to
+edit the example, paste a definition, or **Load JSON** from disk. Review
+the steps, then click **Install extension**. Use **Copy JSON** to share the
+definition. This example extracts the first item's name from a JSON response.
+
+```json
+{
+  "name": "First item name",
+  "description": "Read the first name from a JSON items array.",
+  "steps": ["body_or_text", {"json_pointer": "/items/0/name"}, "trim"]
+}
+```
+
+| Step | Result |
+| --- | --- |
+| `"body_or_text"` | Extract the HTTP body, passing plain text through unchanged. |
+| `"headers"` | Keep the first line and headers. |
+| `{"header":"Content-Type"}` | Extract all matching header values, one per line. |
+| `"query_pairs"` | Decode a URL or request query, including repeated keys. |
+| `"pretty_json"`, `"compact_json"` | Parse and serialize JSON with or without indentation. |
+| `{"json_pointer":"/items/0"}` | Select a JSON value. Strings become plain text. |
+| `"base64_encode"`, `"base64_decode"` | Encode UTF-8 or decode standard or URL-safe Base64 to UTF-8. |
+| `"trim"`, `"unique_lines"` | Strip surrounding whitespace or keep the first occurrence of each line. |
+| `{"replace":{"find":"old","with":"new"}}` | Replace all literal matches. |
+
+Definitions can be up to 16 KiB. Give each one a unique name of 1–48
+characters and 1–16 steps. Each step takes the previous result as input.
+Input and intermediate results must be UTF-8 and fit in 256 KiB each.
+
+Installed definitions and enabled states are saved in local app settings
+across projects. Keep secrets out of definitions. Input and output are
+temporary and clear on project switch. Extensions run only when invoked.
+They cannot execute scripts, access the network, or read other captures.
+Perseid does not load Burp BApps.
+
 ## Keyboard shortcuts
 
 Use `Cmd` in place of `Ctrl` on macOS unless noted.
@@ -866,6 +928,7 @@ Use `Cmd` in place of `Ctrl` on macOS unless noted.
 | Action | Shortcut |
 | --- | --- |
 | Target / Proxy / Intruder / Repeater / Sequencer / Decoder / Comparer | `Ctrl`+`Shift`+`T` / `P` / `I` / `R` / `S` / `D` / `C` |
+| Extensions | `Ctrl`+`Shift`+`E` |
 | Open Search and focus its query | `Ctrl`+`Shift`+`F` |
 | Focus the history filter | `Ctrl`+`F` |
 | Leave the filter | `Esc` |

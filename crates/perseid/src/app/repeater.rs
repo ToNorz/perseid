@@ -375,7 +375,7 @@ impl PerseidApp {
         egui::Panel::top(REPEATER_TABS_ID)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::symmetric(10, 4)),
             )
             .show(ui, |ui| {
@@ -427,7 +427,7 @@ impl PerseidApp {
                 RichText::new("No Repeater tabs")
                     .size(16.0)
                     .strong()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             ui.add_space(4.0);
             ui.label(
@@ -435,7 +435,7 @@ impl PerseidApp {
                     "Right-click an exchange in Proxy > HTTP history and choose Send to \
                      Repeater, or start with a blank tab.",
                 )
-                .color(theme::TEXT_MUTED),
+                .color(theme::text_muted()),
             );
             ui.add_space(10.0);
             ui.horizontal(|ui| {
@@ -457,7 +457,7 @@ impl PerseidApp {
         egui::Panel::top(REPEATER_TOOLBAR_ID)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE_ALT)
+                    .fill(theme::surface_alt())
                     .inner_margin(egui::Margin::symmetric(10, 4)),
             )
             .show(ui, |ui| {
@@ -466,10 +466,10 @@ impl PerseidApp {
                     let send_button = egui::Button::new(
                         RichText::new("Send")
                             .strong()
-                            .color(Color32::WHITE),
+                            .color(theme::on_accent()),
                     )
-                    .fill(theme::ACCENT_DARK)
-                    .stroke(Stroke::new(1.0, theme::ACCENT_DARK))
+                    .fill(theme::accent_strong())
+                    .stroke(Stroke::new(1.0, theme::accent_strong()))
                     .min_size(egui::vec2(60.0, 24.0));
                     if ui
                         .add_enabled(tab.pending.is_none(), send_button)
@@ -481,7 +481,7 @@ impl PerseidApp {
                     }
 
                     ui.add_space(4.0);
-                    ui.label(RichText::new("Target").small().color(theme::TEXT_MUTED));
+                    ui.label(RichText::new("Target").small().color(theme::text_muted()));
                     egui::ComboBox::from_id_salt(("perseid.repeater.scheme", tab.id))
                         .width(70.0)
                         .selected_text(&tab.scheme)
@@ -507,7 +507,7 @@ impl PerseidApp {
                                 view::format_duration(since.elapsed())
                             ))
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                         );
                     } else if let Some(reply) = &tab.response {
                         ui.colored_label(
@@ -517,16 +517,16 @@ impl PerseidApp {
                         ui.label(
                             RichText::new(view::format_duration(reply.duration))
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                         ui.label(
                             RichText::new(view::human_bytes(reply.size))
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     } else if let Some(error) = &tab.error {
                         ui.add(
-                            egui::Label::new(RichText::new(error).small().color(theme::RED))
+                            egui::Label::new(RichText::new(error).small().color(theme::red()))
                                 .truncate(),
                         )
                         .on_hover_text(error);
@@ -534,7 +534,7 @@ impl PerseidApp {
                         ui.label(
                             RichText::new("Edit the request, then Send.")
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     }
                 });
@@ -555,7 +555,7 @@ impl PerseidApp {
             .min_size(180.0)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(5)),
             )
             .show(ui, |ui| {
@@ -566,7 +566,7 @@ impl PerseidApp {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(5)),
             )
             .show(ui, |ui| {
@@ -622,19 +622,19 @@ impl PerseidApp {
                     });
                 ui.label(format!("WebSocket {} · {}", ws.connection_id, ws.url));
                 ui.colored_label(
-                    if open { theme::GREEN } else { theme::RED },
+                    if open { theme::green() } else { theme::red() },
                     if open { "Open" } else { "Closed" },
                 );
                 ui.label(
                     RichText::new("Live tab · not saved in project")
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
             });
             if ws.truncated {
                 ui.horizontal(|ui| {
                     ui.colored_label(
-                        theme::AMBER,
+                        theme::amber(),
                         "Capture is incomplete. Review the draft before sending.",
                     );
                     if ui.button("Use captured prefix").clicked() {
@@ -643,7 +643,7 @@ impl PerseidApp {
                 });
             }
             if let Some(error) = &tab.error {
-                ui.colored_label(theme::RED, error);
+                ui.colored_label(theme::red(), error);
             } else if let Some(note) = &tab.note {
                 ui.label(note);
             }
@@ -908,7 +908,7 @@ pub(super) fn parse_hex_bytes(text: &str) -> Result<Vec<u8>, String> {
 fn request_editor(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
     let before = tab.body_incomplete.then(|| tab.request.clone());
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Request").strong().color(theme::TEXT));
+        ui.label(RichText::new("Request").strong().color(theme::text()));
         ui.label(
             RichText::new(if tab.body_escaped {
                 "editable raw message · body: \\xNN bytes, \\\\ backslash"
@@ -916,19 +916,19 @@ fn request_editor(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
                 "editable raw message"
             })
             .small()
-            .color(theme::TEXT_MUTED),
+            .color(theme::text_muted()),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
                 RichText::new("Ctrl+Enter sends")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
         });
     });
     if let Some(note) = &tab.note {
         ui.add_space(2.0);
-        ui.label(RichText::new(note).small().color(theme::AMBER));
+        ui.label(RichText::new(note).small().color(theme::amber()));
     }
     ui.add_space(2.0);
     ui.separator();
@@ -952,13 +952,13 @@ fn request_editor(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
 
 fn response_pane(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Response").strong().color(theme::TEXT));
+        ui.label(RichText::new("Response").strong().color(theme::text()));
         if tab.pending.is_some() {
             ui.spinner();
             ui.label(
                 RichText::new("waiting for the origin")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
         } else if let Some(reply) = &tab.response {
             ui.colored_label(
@@ -968,21 +968,21 @@ fn response_pane(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
             ui.label(
                 RichText::new(view::format_duration(reply.duration))
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             ui.label(
                 RichText::new(view::human_bytes(reply.size))
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
         } else if let Some(error) = &tab.error {
-            ui.add(egui::Label::new(RichText::new(error).small().color(theme::RED)).truncate())
+            ui.add(egui::Label::new(RichText::new(error).small().color(theme::red())).truncate())
                 .on_hover_text(error);
         } else {
             ui.label(
                 RichText::new("No response yet")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
         }
     });
@@ -1001,7 +1001,11 @@ fn response_pane(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
         if let Some(error) = &reply.body_error {
             notes.push(error.clone());
         }
-        ui.label(RichText::new(notes.join(" · ")).small().color(theme::AMBER));
+        ui.label(
+            RichText::new(notes.join(" · "))
+                .small()
+                .color(theme::amber()),
+        );
     }
 
     ui.add_space(2.0);

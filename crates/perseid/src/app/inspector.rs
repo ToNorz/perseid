@@ -431,7 +431,7 @@ pub(super) fn side_panel(
 ) {
     egui::Panel::right("perseid.inspector.rail")
         .exact_size(RAIL_WIDTH)
-        .frame(egui::Frame::NONE.fill(theme::SURFACE_ALT))
+        .frame(egui::Frame::NONE.fill(theme::surface_alt()))
         .show(ui, |ui| rail(ui, state));
 
     if !state.open {
@@ -446,7 +446,7 @@ pub(super) fn side_panel(
         .max_size((ui.available_width() * 0.45).max(240.0))
         .frame(
             egui::Frame::NONE
-                .fill(theme::SURFACE)
+                .fill(theme::surface())
                 .inner_margin(egui::Margin::same(0)),
         )
         .show(ui, |ui| match state.tab {
@@ -494,11 +494,11 @@ fn rail(ui: &mut egui::Ui, state: &mut InspectorState) {
 fn rail_tab(ui: &mut egui::Ui, label: &str, selected: bool, height: f32) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(RAIL_WIDTH, height), Sense::click());
     let fill = if selected {
-        theme::ACCENT_WASH
+        theme::accent_wash()
     } else if response.hovered() {
-        theme::SURFACE_TINT
+        theme::surface_tint()
     } else {
-        theme::SURFACE_ALT
+        theme::surface_alt()
     };
     ui.painter().rect_filled(rect, 0.0, fill);
 
@@ -508,13 +508,13 @@ fn rail_tab(ui: &mut egui::Ui, label: &str, selected: bool, height: f32) -> egui
             egui::pos2(rect.left(), rect.top() + 4.0),
             egui::pos2(rect.left() + 2.0, rect.bottom() - 4.0),
         );
-        ui.painter().rect_filled(edge, 0.0, theme::ACCENT);
+        ui.painter().rect_filled(edge, 0.0, theme::accent());
     }
 
     let color = if selected {
-        theme::ACCENT_DARK
+        theme::accent_strong()
     } else {
-        theme::TEXT_MUTED
+        theme::text_muted()
     };
     let galley = ui
         .painter()
@@ -593,7 +593,12 @@ fn header(ui: &mut egui::Ui, title: &str, all_expanded: Option<bool>) -> HeaderA
         .inner_margin(egui::Margin::symmetric(8, 4))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(RichText::new(title).size(13.0).strong().color(theme::TEXT));
+                ui.label(
+                    RichText::new(title)
+                        .size(13.0)
+                        .strong()
+                        .color(theme::text()),
+                );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if icon_button(ui, "Close the side panel", HeaderIcon::Close).clicked() {
                         action = HeaderAction::Close;
@@ -625,10 +630,10 @@ enum HeaderIcon {
 fn icon_button(ui: &mut egui::Ui, tooltip: &str, icon: HeaderIcon) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(ICON_SIZE, ICON_SIZE), Sense::click());
     if response.hovered() {
-        ui.painter().rect_filled(rect, 3.0, theme::ACCENT_WASH);
+        ui.painter().rect_filled(rect, 3.0, theme::accent_wash());
     }
     let center = rect.center();
-    let stroke = Stroke::new(1.2, theme::TEXT_MUTED);
+    let stroke = Stroke::new(1.2, theme::text_muted());
     match icon {
         HeaderIcon::Close => {
             ui.painter().line_segment(
@@ -699,9 +704,9 @@ fn section_ui(
 ) {
     let expanded = state.expanded.contains(section.id);
     let fill = if index.is_multiple_of(2) {
-        theme::SURFACE
+        theme::surface()
     } else {
-        theme::SURFACE_TINT
+        theme::surface_tint()
     };
 
     let (rect, response) = ui.allocate_exact_size(
@@ -709,7 +714,7 @@ fn section_ui(
         Sense::click(),
     );
     let hovered_fill = if response.hovered() {
-        theme::ACCENT_WASH
+        theme::accent_wash()
     } else {
         fill
     };
@@ -717,7 +722,7 @@ fn section_ui(
     ui.painter().hline(
         rect.x_range(),
         rect.bottom(),
-        Stroke::new(1.0, theme::BORDER),
+        Stroke::new(1.0, theme::border()),
     );
 
     let text_left = rect.left() + 9.0;
@@ -727,34 +732,34 @@ fn section_ui(
     let count_font = FontId::proportional(10.5);
     let count_galley =
         ui.painter()
-            .layout_no_wrap(count_text.clone(), count_font, theme::TEXT_MUTED);
+            .layout_no_wrap(count_text.clone(), count_font, theme::text_muted());
     let pill_width = (count_galley.size().x + 12.0).max(20.0);
     let pill = egui::Rect::from_center_size(
         egui::pos2(chevron_x - 13.0 - pill_width * 0.5, rect.center().y),
         egui::vec2(pill_width, 16.0),
     );
-    ui.painter().rect_filled(pill, 8.0, theme::SURFACE_ALT);
+    ui.painter().rect_filled(pill, 8.0, theme::surface_alt());
     ui.painter().galley(
         egui::pos2(
             pill.center().x - count_galley.size().x * 0.5,
             pill.center().y - count_galley.size().y * 0.5,
         ),
         count_galley,
-        theme::TEXT_MUTED,
+        theme::text_muted(),
     );
 
     let title_galley = ui.painter().layout_no_wrap(
         section.title.to_owned(),
         FontId::proportional(11.5),
-        theme::TEXT,
+        theme::text(),
     );
     ui.painter().galley(
         egui::pos2(text_left, rect.center().y - title_galley.size().y * 0.5),
         title_galley,
-        theme::TEXT,
+        theme::text(),
     );
 
-    let stroke = Stroke::new(1.3, theme::TEXT_MUTED);
+    let stroke = Stroke::new(1.3, theme::text_muted());
     let chevron_y = rect.center().y;
     let tip = if expanded { -1.8 } else { 1.8 };
     ui.painter().line_segment(
@@ -783,7 +788,7 @@ fn section_ui(
 
     if expanded {
         egui::Frame::NONE
-            .fill(theme::SURFACE)
+            .fill(theme::surface())
             .inner_margin(egui::Margin {
                 left: 12,
                 right: 8,
@@ -792,7 +797,7 @@ fn section_ui(
             })
             .show(ui, |ui| {
                 if section.rows.is_empty() {
-                    ui.label(RichText::new("No items").small().color(theme::TEXT_MUTED));
+                    ui.label(RichText::new("No items").small().color(theme::text_muted()));
                 } else {
                     ui.spacing_mut().item_spacing.y = 3.0;
                     for row in &section.rows {
@@ -809,10 +814,11 @@ fn row_ui(ui: &mut egui::Ui, row: &InspectorRow) {
         let name_width = (ui.available_width() * 0.40).clamp(58.0, 150.0);
         ui.add_sized(
             [name_width, 16.0],
-            egui::Label::new(RichText::new(&row.name).small().color(theme::TEXT_MUTED)).truncate(),
+            egui::Label::new(RichText::new(&row.name).small().color(theme::text_muted()))
+                .truncate(),
         )
         .on_hover_text(&row.name);
-        ui.add(egui::Label::new(RichText::new(&row.value).small().color(theme::TEXT)).wrap())
+        ui.add(egui::Label::new(RichText::new(&row.value).small().color(theme::text())).wrap())
             .on_hover_text(&row.value);
     });
 }

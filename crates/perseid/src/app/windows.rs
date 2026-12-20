@@ -10,9 +10,9 @@ impl PerseidApp {
     pub(super) fn memory_indicator(&mut self, ui: &mut egui::Ui) {
         let label = format!("Memory {}", view::human_bytes(memory::heap_in_use()));
         let mut text = RichText::new(label).small().color(if self.memory_open {
-            theme::ACCENT_DARK
+            theme::accent_strong()
         } else {
-            theme::TEXT_MUTED
+            theme::text_muted()
         });
         if self.memory_open {
             text = text.underline();
@@ -52,21 +52,21 @@ impl PerseidApp {
                 }
                 ui.small("Temporary projects keep captures in RAM. Save Project As moves storage to disk; cache limits do not limit project growth.");
                 ui.horizontal(|ui| {
-                    memory_metric(ui, "Current", current, theme::ACCENT_DARK);
+                    memory_metric(ui, "Current", current, theme::accent_strong());
                     ui.add_space(24.0);
-                    memory_metric(ui, "Peak", peak, theme::TEXT);
+                    memory_metric(ui, "Peak", peak, theme::text());
                 });
 
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Memory").small().color(theme::TEXT_MUTED));
+                    ui.label(RichText::new("Memory").small().color(theme::text_muted()));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let window = if samples.len() > 1 {
                             format!("last {}s", samples.len() - 1)
                         } else {
                             "collecting...".to_owned()
                         };
-                        ui.label(RichText::new(window).small().color(theme::TEXT_MUTED));
+                        ui.label(RichText::new(window).small().color(theme::text_muted()));
                     });
                 });
                 memory_graph(ui, &samples);
@@ -113,13 +113,13 @@ impl PerseidApp {
                 ui.label(
                     RichText::new(format!("Perseid {}", env!("CARGO_PKG_VERSION")))
                         .strong()
-                        .color(theme::TEXT),
+                        .color(theme::text()),
                 );
                 ui.hyperlink_to(
                     RichText::new(
                         branding::REPOSITORY_URL.trim_start_matches("https://"),
                     )
-                    .color(theme::ACCENT_DARK),
+                    .color(theme::accent_strong()),
                     branding::REPOSITORY_URL,
                 );
                 ui.add_space(2.0);
@@ -154,7 +154,7 @@ impl PerseidApp {
                     RichText::new("HTTPS interception is ready")
                         .size(17.0)
                         .strong()
-                        .color(theme::TEXT),
+                        .color(theme::text()),
                 );
                 ui.label(
                     "Perseid created a local certificate authority on first launch. To inspect \
@@ -165,13 +165,13 @@ impl PerseidApp {
                 ui.label(
                     RichText::new("Certificate")
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
                 ui.label(
                     RichText::new(cert_path.display().to_string())
                         .monospace()
                         .small()
-                        .color(theme::TEXT),
+                        .color(theme::text()),
                 );
                 ui.add_space(8.0);
                 if let Some(url) = &portal_url {
@@ -187,7 +187,7 @@ impl PerseidApp {
                         RichText::new(url)
                             .monospace()
                             .small()
-                            .color(theme::ACCENT_DARK),
+                            .color(theme::accent_strong()),
                         url,
                     );
                 } else {
@@ -220,7 +220,7 @@ impl PerseidApp {
 
 fn memory_metric(ui: &mut egui::Ui, label: &str, value: u64, color: Color32) {
     ui.vertical(|ui| {
-        ui.label(RichText::new(label).small().color(theme::TEXT_MUTED));
+        ui.label(RichText::new(label).small().color(theme::text_muted()));
         ui.label(
             RichText::new(view::human_bytes(value))
                 .size(17.0)
@@ -240,11 +240,11 @@ fn memory_graph(ui: &mut egui::Ui, samples: &[u64]) {
     }
 
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, egui::CornerRadius::same(6), theme::SURFACE_TINT);
+    painter.rect_filled(rect, egui::CornerRadius::same(6), theme::surface_tint());
     painter.rect_stroke(
         rect,
         egui::CornerRadius::same(6),
-        Stroke::new(1.0, theme::BORDER),
+        Stroke::new(1.0, theme::border()),
         egui::StrokeKind::Inside,
     );
 
@@ -253,7 +253,7 @@ fn memory_graph(ui: &mut egui::Ui, samples: &[u64]) {
         let y = chart.top() + chart.height() * row as f32 / 4.0;
         painter.line_segment(
             [egui::pos2(chart.left(), y), egui::pos2(chart.right(), y)],
-            Stroke::new(1.0, theme::BORDER),
+            Stroke::new(1.0, theme::border()),
         );
     }
 
@@ -278,10 +278,10 @@ fn memory_graph(ui: &mut egui::Ui, samples: &[u64]) {
 
     painter.add(egui::Shape::line(
         points.clone(),
-        Stroke::new(1.5, theme::ACCENT),
+        Stroke::new(1.5, theme::accent()),
     ));
     if let Some(last) = points.last() {
-        painter.circle_filled(*last, 3.0, theme::ACCENT);
+        painter.circle_filled(*last, 3.0, theme::accent());
     }
 }
 

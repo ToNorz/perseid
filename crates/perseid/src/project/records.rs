@@ -398,6 +398,7 @@ pub enum MainTabRecord {
     Sequencer,
     Decoder,
     Comparer,
+    Extensions,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]

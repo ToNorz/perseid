@@ -32,10 +32,11 @@ but may produce different compiler or Clippy diagnostics. Include the toolchain
 version when reporting a failure.
 
 Follow [platform setup](docs/getting-started.md#requirements) for native
-dependencies. A graphical run needs a desktop session and OpenGL. CI pins Ubuntu
-26.04, macOS 26 on Apple Silicon, and Windows 2025, and runs format, Clippy,
-tests, and packaging in three parallel jobs. Linux installs its desktop build
-dependencies. After installing the pinned toolchain, each job removes the runner
+dependencies. A graphical run needs a desktop session and OpenGL.
+CI runs formatting, Clippy, tests, and packaging on x86-64 and ARM64 for
+Windows, Linux, and macOS. Each job checks the Rust host triple before
+running the suite. Linux installs its desktop build dependencies.
+After installing the pinned toolchain, each job removes the runner
 image's unrelated floating `stable` Rust toolchain before caching; this keeps
 cache keys stable as hosted images are refreshed. This verifies cross-platform
 builds and tests, not release installers or every graphics configuration. The
@@ -73,8 +74,8 @@ CARGO_BUILD_JOBS=4 cargo build
 CARGO_BUILD_JOBS=1 cargo test --workspace --locked
 ```
 
-CI sets `CARGO_BUILD_JOBS=4` on all three runners to keep the same check shape;
-reduce the local job count if your machine has less memory.
+CI sets `CARGO_BUILD_JOBS=4` on all six runners.
+Reduce the local job count if your machine has less memory.
 
 Perseid creates its TLS certificate authority on first launch and reuses the
 same per-user CA for debug and release runs. That is deliberate: a development

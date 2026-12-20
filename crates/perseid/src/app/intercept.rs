@@ -284,7 +284,7 @@ impl PerseidApp {
                 ui.horizontal(|ui| {
                     ui.strong(format!("WebSocket · {count} held"));
                     if entry.item.is_closed() {
-                        ui.colored_label(theme::RED, "Connection closed");
+                        ui.colored_label(theme::red(), "Connection closed");
                     }
                     ui.label(format!(
                         "{} · {} · {}",
@@ -304,7 +304,7 @@ impl PerseidApp {
                     WebSocketOpcode::Binary => "Edit hexadecimal bytes",
                 });
                 if let Some(error) = &entry.error {
-                    ui.colored_label(theme::RED, error);
+                    ui.colored_label(theme::red(), error);
                 }
                 super::message_view::invisible_toggle(
                     ui,
@@ -384,7 +384,7 @@ impl PerseidApp {
         };
 
         egui::Frame::NONE
-            .fill(theme::SURFACE)
+            .fill(theme::surface())
             .inner_margin(egui::Margin::symmetric(10, 4))
             .show(ui, |ui| {
                 // Burp's Intercept tab has one master on/off control. Requests
@@ -400,19 +400,19 @@ impl PerseidApp {
                         })
                         .size(12.0)
                         .strong()
-                        .color(if on { Color32::WHITE } else { theme::TEXT }),
+                        .color(if on { theme::on_accent() } else { theme::text() }),
                     )
                     .fill(if on {
-                        theme::ACCENT_DARK
+                        theme::accent_strong()
                     } else {
-                        theme::SURFACE_ALT
+                        theme::surface_alt()
                     })
                     .stroke(Stroke::new(
                         1.0,
                         if on {
-                            theme::ACCENT_DARK
+                            theme::accent_strong()
                         } else {
-                            theme::BORDER
+                            theme::border()
                         },
                     ))
                     .corner_radius(3.0)
@@ -489,13 +489,13 @@ impl PerseidApp {
                         ui.with_layout(
                             egui::Layout::right_to_left(egui::Align::Center),
                             |ui| {
-                                ui.colored_label(theme::AMBER, format!("{} held", pending + websocket_pending));
+                                ui.colored_label(theme::amber(), format!("{} held", pending + websocket_pending));
                             },
                         );
                     }
                 });
                 if let Some(error) = &self.proxy_error {
-                    ui.label(RichText::new(error).small().color(theme::RED));
+                    ui.label(RichText::new(error).small().color(theme::red()));
                 }
             });
 
@@ -508,7 +508,7 @@ impl PerseidApp {
                 .min_size(180.0)
                 .frame(
                     egui::Frame::NONE
-                        .fill(theme::SURFACE)
+                        .fill(theme::surface())
                         .inner_margin(egui::Margin::same(5)),
                 )
                 .show(ui, |ui| self.intercept_editor(ui));
@@ -541,7 +541,7 @@ impl PerseidApp {
 
         let mut clicked = None;
         egui::CentralPanel::default()
-            .frame(egui::Frame::NONE.fill(theme::SURFACE))
+            .frame(egui::Frame::NONE.fill(theme::surface()))
             .show(ui, |ui| self.intercept_table(ui, &mut clicked));
         if let Some((key, toggle, range)) = clicked {
             self.select_intercept(key, toggle, range);
@@ -624,7 +624,7 @@ impl PerseidApp {
                         "Length",
                     ] {
                         header.col(|ui| {
-                            ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                            ui.label(RichText::new(title).strong().small().color(theme::text()));
                         });
                     }
                 })
@@ -644,30 +644,30 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(view::format_time(item.timestamp()))
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         });
                         row.col(|ui| {
-                            ui.label(RichText::new("HTTP").small().color(theme::TEXT));
+                            ui.label(RichText::new("HTTP").small().color(theme::text()));
                         });
                         row.col(|ui| {
                             let (direction, color) = match item.kind() {
-                                InterceptKind::Request => ("Request", theme::TEXT),
-                                InterceptKind::Response => ("Response", theme::ACCENT_DARK),
+                                InterceptKind::Request => ("Request", theme::text()),
+                                InterceptKind::Response => ("Response", theme::accent_strong()),
                             };
                             ui.label(RichText::new(direction).small().color(color));
                         });
                         row.col(|ui| {
-                            ui.label(RichText::new(&request.method).color(theme::TEXT));
+                            ui.label(RichText::new(&request.method).color(theme::text()));
                         });
                         row.col(|ui| {
-                            ui.add(Label::new(RichText::new(&url).color(theme::TEXT)).truncate())
+                            ui.add(Label::new(RichText::new(&url).color(theme::text())).truncate())
                                 .on_hover_text(&url);
                         });
                         row.col(|ui| {
                             let status = item.response_status();
                             let text = status.map(|code| code.to_string()).unwrap_or_default();
-                            let color = status.map(status_color).unwrap_or(theme::TEXT);
+                            let color = status.map(status_color).unwrap_or(theme::text());
                             ui.label(RichText::new(text).color(color));
                         });
                         row.col(|ui| {
@@ -678,7 +678,7 @@ impl PerseidApp {
                                     .unwrap_or_else(|| "—".to_string()),
                                 InterceptKind::Request => String::new(),
                             };
-                            ui.label(RichText::new(length).small().color(theme::TEXT));
+                            ui.label(RichText::new(length).small().color(theme::text()));
                         });
 
                         let hover = match item.kind() {
@@ -850,42 +850,45 @@ impl PerseidApp {
         };
 
         ui.horizontal(|ui| {
-            ui.label(RichText::new(title).strong().color(theme::TEXT));
+            ui.label(RichText::new(title).strong().color(theme::text()));
             ui.label(
                 RichText::new(detail)
                     .monospace()
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             if selected_count > 1 {
-                ui.colored_label(theme::TEXT_MUTED, format!("{selected_count} selected"));
+                ui.colored_label(theme::text_muted(), format!("{selected_count} selected"));
             }
 
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if let Some(error) = &draft.error {
-                    ui.add(Label::new(RichText::new(error).small().color(theme::RED)).truncate())
+                    ui.add(Label::new(RichText::new(error).small().color(theme::red())).truncate())
                         .on_hover_text(error);
                 }
                 let (body_status, body_color) = if body_buffered {
                     let size = view::human_bytes(body_len as u64);
                     if body_is_text && matches!(draft.view, MessageView::Pretty | MessageView::Raw)
                     {
-                        (format!("{size} · editable"), theme::TEXT_MUTED)
+                        (format!("{size} · editable"), theme::text_muted())
                     } else if body_is_text {
-                        (format!("{size} · edit in Pretty or Raw"), theme::TEXT_MUTED)
+                        (
+                            format!("{size} · edit in Pretty or Raw"),
+                            theme::text_muted(),
+                        )
                     } else {
                         (
                             format!("{size} · binary body, read-only (see Hex)"),
-                            theme::AMBER,
+                            theme::amber(),
                         )
                     }
                 } else if head_has_body {
                     (
                         "body not buffered · header edits only".to_string(),
-                        theme::AMBER,
+                        theme::amber(),
                     )
                 } else {
-                    ("no body".to_string(), theme::TEXT_MUTED)
+                    ("no body".to_string(), theme::text_muted())
                 };
                 ui.label(RichText::new(body_status).small().color(body_color));
             });
@@ -945,11 +948,11 @@ fn head_declares_body(head: &str) -> bool {
 
 fn status_color(status: u16) -> Color32 {
     if status >= 500 {
-        theme::RED
+        theme::red()
     } else if status >= 400 {
-        theme::AMBER
+        theme::amber()
     } else {
-        theme::GREEN
+        theme::green()
     }
 }
 

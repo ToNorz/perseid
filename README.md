@@ -110,6 +110,7 @@ cargo run -p perseid --locked
 | **Work with WebSockets** | Capture text/binary frames; intercept, edit, and replay messages on live connections. |
 | **Search and save** | Cross-history search, regex filters, and persistent `.perseid` projects. |
 | **Transform and compare** | Decoder with layered transforms and hashes; Comparer with word- and byte-level diffs. |
+| **[Extensions](docs/workbench.md#extensions)** | Add tools from the offline marketplace or build custom JSON transformations for HTTP messages and text. |
 | **Examine tokens** | Sequencer with manual/live sampling and randomness analysis. |
 
 See the [workbench guide](docs/workbench.md) for tool walkthroughs and the

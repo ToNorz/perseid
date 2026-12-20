@@ -60,7 +60,7 @@ impl DecoderState {
         egui::Panel::top(DECODER_TOOLBAR_ID)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::symmetric(10, 4)),
             )
             .show(ui, |ui| {
@@ -73,7 +73,7 @@ impl DecoderState {
                             format!("{layers} layers")
                         })
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                     );
                     ui.separator();
                     ui.label(
@@ -81,7 +81,7 @@ impl DecoderState {
                             "Select text or hex bytes to transform only that part; every operation adds a panel.",
                         )
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
@@ -118,8 +118,8 @@ fn draw_panel(ui: &mut egui::Ui, panel: &mut Panel, index: usize) -> Option<Acti
     let mut action = None;
 
     egui::Frame::NONE
-        .fill(theme::SURFACE)
-        .stroke(Stroke::new(1.0, theme::BORDER))
+        .fill(theme::surface())
+        .stroke(Stroke::new(1.0, theme::border()))
         .corner_radius(4.0)
         .inner_margin(egui::Margin::same(7))
         .show(ui, |ui| {
@@ -141,7 +141,7 @@ fn draw_panel(ui: &mut egui::Ui, panel: &mut Panel, index: usize) -> Option<Acti
                 ui.painter().vline(
                     divider.center().x,
                     divider.y_range(),
-                    Stroke::new(1.0, theme::BORDER),
+                    Stroke::new(1.0, theme::border()),
                 );
                 ui.add_space(10.0);
 
@@ -167,8 +167,8 @@ fn draw_editor(ui: &mut egui::Ui, panel: &mut Panel) -> bool {
         ui.input(|input| input.pointer.button_pressed(egui::PointerButton::Secondary));
     let editor_id = panel.editor_id();
     let frame = egui::Frame::NONE
-        .fill(Color32::WHITE)
-        .stroke(Stroke::new(1.0, theme::BORDER))
+        .fill(theme::editor())
+        .stroke(Stroke::new(1.0, theme::border()))
         .corner_radius(4.0)
         .inner_margin(egui::Margin::same(4))
         .show(ui, |ui| {
@@ -396,13 +396,13 @@ fn draw_controls(ui: &mut egui::Ui, panel: &mut Panel, index: usize) -> Option<A
 
     if let Some(error) = &panel.error {
         ui.add(
-            Label::new(RichText::new(error).small().color(theme::RED))
+            Label::new(RichText::new(error).small().color(theme::red()))
                 .wrap()
                 .selectable(false),
         );
     } else if let Some(notice) = &panel.notice {
         ui.add(
-            Label::new(RichText::new(notice).small().color(theme::AMBER))
+            Label::new(RichText::new(notice).small().color(theme::amber()))
                 .wrap()
                 .selectable(false),
         );
@@ -411,7 +411,7 @@ fn draw_controls(ui: &mut egui::Ui, panel: &mut Panel, index: usize) -> Option<A
             Label::new(
                 RichText::new("Binary data. Editing replaces it with UTF-8 text.")
                     .small()
-                    .color(theme::AMBER),
+                    .color(theme::amber()),
             )
             .wrap()
             .selectable(false),
@@ -421,7 +421,7 @@ fn draw_controls(ui: &mut egui::Ui, panel: &mut Panel, index: usize) -> Option<A
             Label::new(
                 RichText::new("Hex preview is limited to 64 KiB; Copy exports all bytes.")
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             )
             .wrap()
             .selectable(false),
@@ -519,7 +519,7 @@ fn hash_combo(
 fn operation_chip(ui: &mut egui::Ui, operation: Option<engine::Transform>) {
     let (label, color) = match operation {
         Some(operation) => (operation.label(), transform_color(operation)),
-        None => ("Input".to_string(), theme::TEXT_MUTED),
+        None => ("Input".to_string(), theme::text_muted()),
     };
     egui::Frame::NONE
         .fill(color.gamma_multiply(0.10))
@@ -564,7 +564,7 @@ fn append_text_run(job: &mut LayoutJob, text: &str, tag: Option<engine::ColorTag
     }
     let (color, background) = match tag {
         Some(tag) => (tag_color(tag), tag_wash(tag)),
-        None => (theme::TEXT, Color32::TRANSPARENT),
+        None => (theme::text(), Color32::TRANSPARENT),
     };
     job.append(
         text,
@@ -580,7 +580,11 @@ fn append_text_run(job: &mut LayoutJob, text: &str, tag: Option<engine::ColorTag
 
 fn hex_view(ui: &mut egui::Ui, panel: &mut Panel) {
     if panel.data.is_empty() {
-        ui.label(RichText::new("No data").italics().color(theme::TEXT_MUTED));
+        ui.label(
+            RichText::new("No data")
+                .italics()
+                .color(theme::text_muted()),
+        );
         return;
     }
 
@@ -605,7 +609,7 @@ fn hex_view(ui: &mut egui::Ui, panel: &mut Panel) {
     let font = monospace_font(ui);
     let char_width = ui.fonts_mut(|fonts| {
         fonts
-            .layout_no_wrap("0".into(), font.clone(), theme::TEXT)
+            .layout_no_wrap("0".into(), font.clone(), theme::text())
             .size()
             .x
     });
@@ -672,7 +676,7 @@ fn hex_view(ui: &mut egui::Ui, panel: &mut Panel) {
                         }
                     }
                 }
-                ui.painter().galley(rect.min, galley, theme::TEXT);
+                ui.painter().galley(rect.min, galley, theme::text());
             }
             if anchor.is_some()
                 && down
@@ -717,7 +721,7 @@ fn hex_view(ui: &mut egui::Ui, panel: &mut Panel) {
                 view::human_bytes(panel.data.len() as u64)
             ))
             .small()
-            .color(theme::TEXT_MUTED),
+            .color(theme::text_muted()),
         );
     }
 }
@@ -744,7 +748,7 @@ fn hex_row_job(ui: &egui::Ui, panel: &Panel, row: usize, shown: usize) -> Layout
     append_hex_run(
         &mut job,
         &format!("{start:08x}  "),
-        theme::TEXT_MUTED,
+        theme::text_muted(),
         &font,
     );
 
@@ -752,7 +756,7 @@ fn hex_row_job(ui: &egui::Ui, panel: &Panel, row: usize, shown: usize) -> Layout
         if offset < end {
             let color = tag_at(&panel.spans, offset)
                 .map(tag_color)
-                .unwrap_or(theme::TEXT);
+                .unwrap_or(theme::text());
             append_hex_run(
                 &mut job,
                 &format!("{:02x} ", panel.data[offset]),
@@ -760,11 +764,11 @@ fn hex_row_job(ui: &egui::Ui, panel: &Panel, row: usize, shown: usize) -> Layout
                 &font,
             );
         } else {
-            append_hex_run(&mut job, "   ", theme::TEXT, &font);
+            append_hex_run(&mut job, "   ", theme::text(), &font);
         }
     }
 
-    append_hex_run(&mut job, " |", theme::TEXT_MUTED, &font);
+    append_hex_run(&mut job, " |", theme::text_muted(), &font);
     for offset in start..end {
         let byte = panel.data[offset];
         let character = if (0x20..=0x7e).contains(&byte) {
@@ -774,10 +778,10 @@ fn hex_row_job(ui: &egui::Ui, panel: &Panel, row: usize, shown: usize) -> Layout
         };
         let color = tag_at(&panel.spans, offset)
             .map(tag_color)
-            .unwrap_or(theme::TEXT_MUTED);
+            .unwrap_or(theme::text_muted());
         append_hex_run(&mut job, &character.to_string(), color, &font);
     }
-    append_hex_run(&mut job, "|", theme::TEXT_MUTED, &font);
+    append_hex_run(&mut job, "|", theme::text_muted(), &font);
     job
 }
 
@@ -838,7 +842,7 @@ mod tests {
                 let font = FontId::monospace(13.0);
                 (
                     fonts
-                        .layout_no_wrap("0".into(), font.clone(), theme::TEXT)
+                        .layout_no_wrap("0".into(), font.clone(), theme::text())
                         .size()
                         .x,
                     fonts.row_height(&font) + 2.0,
@@ -898,7 +902,7 @@ mod tests {
             let font = FontId::monospace(13.0);
             (
                 fonts
-                    .layout_no_wrap("0".into(), font.clone(), theme::TEXT)
+                    .layout_no_wrap("0".into(), font.clone(), theme::text())
                     .size()
                     .x,
                 fonts.row_height(&font) + 2.0,

@@ -74,14 +74,14 @@ impl SearchState {
                     .min_size(150.0)
                     .frame(
                         egui::Frame::NONE
-                            .fill(theme::SURFACE)
-                            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                            .fill(theme::surface())
+                            .stroke(egui::Stroke::new(1.0, theme::border()))
                             .inner_margin(egui::Margin::same(5)),
                     )
                     .show(ui, |ui| self.detail(ui, inspector));
 
                 egui::CentralPanel::default()
-                    .frame(egui::Frame::NONE.fill(theme::SURFACE))
+                    .frame(egui::Frame::NONE.fill(theme::surface()))
                     .show(ui, |ui| self.results_table(ui));
             },
         );
@@ -148,7 +148,7 @@ impl SearchState {
     fn status_line(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             if let Some(error) = &self.error {
-                ui.colored_label(theme::RED, error);
+                ui.colored_label(theme::red(), error);
             } else if self.running {
                 ui.spinner();
                 let text = self.progress.as_ref().map_or_else(
@@ -162,7 +162,7 @@ impl SearchState {
                         )
                     },
                 );
-                ui.label(RichText::new(text).small().color(theme::TEXT_MUTED));
+                ui.label(RichText::new(text).small().color(theme::text_muted()));
             } else if self.ran {
                 let count = self.results.len();
                 let noun = if count == 1 { "result" } else { "results" };
@@ -175,12 +175,12 @@ impl SearchState {
                 if self.limit_reached {
                     text.push_str(&format!(" · capped at {SEARCH_RESULT_LIMIT} results"));
                 }
-                ui.label(RichText::new(text).small().color(theme::TEXT_MUTED));
+                ui.label(RichText::new(text).small().color(theme::text_muted()));
                 if self.dirty && !self.options.dynamic_update {
                     ui.label(
                         RichText::new("results may be outdated — press Go to rerun")
                             .small()
-                            .color(theme::AMBER),
+                            .color(theme::amber()),
                     );
                 }
             } else if self.query.is_empty() {
@@ -189,13 +189,13 @@ impl SearchState {
                         "Searches stored HTTP and WebSocket history plus Repeater tabs and Intruder results. Encoded bodies are decoded before matching.",
                     )
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
                 );
             } else {
                 ui.label(
                     RichText::new("Press Go or Enter to search.")
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
             }
         });
@@ -205,13 +205,13 @@ impl SearchState {
     fn results_table(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Results").strong().color(theme::TEXT));
+            ui.label(RichText::new("Results").strong().color(theme::text()));
             if self.ran || !self.results.is_empty() {
                 let count = self.results.len();
                 ui.label(
                     RichText::new(format!("({count})"))
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
             }
         });
@@ -293,7 +293,7 @@ impl SearchState {
                         "Time requested",
                     ] {
                         header.col(|ui| {
-                            ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                            ui.label(RichText::new(title).strong().small().color(theme::text()));
                         });
                     }
                 })
@@ -306,18 +306,19 @@ impl SearchState {
                             ui.label(
                                 RichText::new(hit.key.source.label())
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         });
                         row.col(|ui| {
                             ui.add(
-                                Label::new(RichText::new(&hit.host).color(theme::TEXT)).truncate(),
+                                Label::new(RichText::new(&hit.host).color(theme::text()))
+                                    .truncate(),
                             )
                             .on_hover_text(&hit.host);
                         });
                         row.col(|ui| {
                             ui.add(
-                                Label::new(RichText::new(&hit.url).color(theme::TEXT)).truncate(),
+                                Label::new(RichText::new(&hit.url).color(theme::text())).truncate(),
                             )
                             .on_hover_text(&hit.url);
                         });
@@ -328,21 +329,21 @@ impl SearchState {
                                         .color(view::status_class_color(status)),
                                 );
                             } else {
-                                ui.label(RichText::new("—").small().color(theme::TEXT_MUTED));
+                                ui.label(RichText::new("—").small().color(theme::text_muted()));
                             }
                         });
                         row.col(|ui| {
                             ui.label(
                                 RichText::new(view::human_bytes(hit.length))
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         });
                         row.col(|ui| {
                             let time = hit
                                 .timestamp
                                 .map_or_else(|| "—".to_owned(), view::format_time);
-                            ui.label(RichText::new(time).small().color(theme::TEXT_MUTED));
+                            ui.label(RichText::new(time).small().color(theme::text_muted()));
                         });
 
                         if row.response().clicked() {
@@ -440,19 +441,19 @@ impl SearchState {
                         RichText::new(count)
                             .small()
                             .strong()
-                            .color(theme::ACCENT_DARK),
+                            .color(theme::accent_strong()),
                     );
                 }
                 ui.label(
                     RichText::new(view::human_bytes(cache.length))
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
                 if let Some(duration) = cache.duration {
                     ui.label(
                         RichText::new(view::format_duration(duration))
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     );
                 }
                 if let Some(status) = cache.status {
@@ -462,13 +463,13 @@ impl SearchState {
                     ui.label(
                         RichText::new(format!("#{number}"))
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     );
                 }
                 ui.label(
                     RichText::new(cache.key.source.label())
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
             });
         });
@@ -518,8 +519,8 @@ fn group_card<R>(
     add_contents: impl FnOnce(&mut egui::Ui) -> R,
 ) -> R {
     egui::Frame::NONE
-        .fill(theme::SURFACE_ALT)
-        .stroke(egui::Stroke::new(1.0, theme::BORDER))
+        .fill(theme::surface_alt())
+        .stroke(egui::Stroke::new(1.0, theme::border()))
         .corner_radius(4.0)
         .inner_margin(egui::Margin::same(8))
         .show(ui, |ui| {
@@ -529,7 +530,7 @@ fn group_card<R>(
                 RichText::new(title)
                     .small()
                     .strong()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             ui.add_space(2.0);
             add_contents(ui)

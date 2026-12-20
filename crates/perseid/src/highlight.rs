@@ -260,7 +260,7 @@ fn append_job(destination: &mut LayoutJob, source: LayoutJob) {
 fn plain_format(font: &FontId) -> TextFormat {
     TextFormat {
         font_id: font.clone(),
-        color: theme::TEXT,
+        color: theme::text(),
         ..Default::default()
     }
 }
@@ -270,24 +270,24 @@ fn start_line(job: &mut LayoutJob, line: &str, font: &FontId) {
     let first = parts.next().unwrap_or_default();
 
     if first.starts_with("HTTP/") {
-        push(job, font, first, theme::TEXT_MUTED);
-        push(job, font, " ", theme::TEXT);
+        push(job, font, first, theme::text_muted());
+        push(job, font, " ", theme::text());
         if let Some(status) = parts.next() {
             push(job, font, status, status_color(status));
         }
         if let Some(reason) = parts.next() {
-            push(job, font, " ", theme::TEXT);
-            push(job, font, reason, theme::TEXT);
+            push(job, font, " ", theme::text());
+            push(job, font, reason, theme::text());
         }
     } else {
-        push(job, font, first, theme::BLUE);
+        push(job, font, first, theme::blue());
         if let Some(target) = parts.next() {
-            push(job, font, " ", theme::TEXT);
-            push(job, font, target, theme::TEXT);
+            push(job, font, " ", theme::text());
+            push(job, font, target, theme::text());
         }
         if let Some(version) = parts.next() {
-            push(job, font, " ", theme::TEXT);
-            push(job, font, version, theme::TEXT_MUTED);
+            push(job, font, " ", theme::text());
+            push(job, font, version, theme::text_muted());
         }
     }
 }
@@ -296,16 +296,16 @@ fn status_color(status: &str) -> Color32 {
     status
         .parse::<u16>()
         .map(view::status_class_color)
-        .unwrap_or(theme::TEXT_MUTED)
+        .unwrap_or(theme::text_muted())
 }
 
 fn header_line(job: &mut LayoutJob, line: &str, font: &FontId) {
     if let Some((name, rest)) = line.split_once(':') {
-        push(job, font, name, theme::ACCENT_DARK);
-        push(job, font, ":", theme::GRAY);
-        push(job, font, rest, theme::TEXT);
+        push(job, font, name, theme::accent_strong());
+        push(job, font, ":", theme::gray());
+        push(job, font, rest, theme::text());
     } else {
-        push(job, font, line, theme::TEXT);
+        push(job, font, line, theme::text());
     }
 }
 
@@ -314,7 +314,7 @@ fn body_line(job: &mut LayoutJob, line: &str, language: Language, font: &FontId)
         Language::Json => json_line(job, line, font),
         Language::Markup => markup_line(job, line, font),
         Language::Form => form_line(job, line, font),
-        Language::Plain => push(job, font, line, theme::TEXT),
+        Language::Plain => push(job, font, line, theme::text()),
     }
 }
 
@@ -325,11 +325,11 @@ fn form_line(job: &mut LayoutJob, line: &str, font: &FontId) {
         .or_else(|| line.split_once('=').map(|(name, value)| (name, "=", value)));
 
     if let Some((name, separator, value)) = pair {
-        push(job, font, name, theme::ACCENT_DARK);
-        push(job, font, separator, theme::GRAY);
-        push(job, font, value, theme::GREEN);
+        push(job, font, name, theme::accent_strong());
+        push(job, font, separator, theme::gray());
+        push(job, font, value, theme::green());
     } else {
-        push(job, font, line, theme::TEXT);
+        push(job, font, line, theme::text());
     }
 }
 
@@ -358,9 +358,9 @@ fn json_line(job: &mut LayoutJob, line: &str, font: &FontId) {
                     font,
                     &line[start..index],
                     if is_key {
-                        theme::ACCENT_DARK
+                        theme::accent_strong()
                     } else {
-                        theme::GREEN
+                        theme::green()
                     },
                 );
             }
@@ -372,22 +372,22 @@ fn json_line(job: &mut LayoutJob, line: &str, font: &FontId) {
                 {
                     index += 1;
                 }
-                push(job, font, &line[start..index], theme::BLUE);
+                push(job, font, &line[start..index], theme::blue());
             }
             b't' if line[index..].starts_with("true") => {
-                push(job, font, "true", theme::AMBER);
+                push(job, font, "true", theme::amber());
                 index += 4;
             }
             b'f' if line[index..].starts_with("false") => {
-                push(job, font, "false", theme::AMBER);
+                push(job, font, "false", theme::amber());
                 index += 5;
             }
             b'n' if line[index..].starts_with("null") => {
-                push(job, font, "null", theme::AMBER);
+                push(job, font, "null", theme::amber());
                 index += 4;
             }
             b'{' | b'}' | b'[' | b']' | b',' | b':' => {
-                push(job, font, &line[index..index + 1], theme::GRAY);
+                push(job, font, &line[index..index + 1], theme::gray());
                 index += 1;
             }
             byte if byte.is_ascii_whitespace() => {
@@ -395,7 +395,7 @@ fn json_line(job: &mut LayoutJob, line: &str, font: &FontId) {
                 while index < bytes.len() && bytes[index].is_ascii_whitespace() {
                     index += 1;
                 }
-                push(job, font, &line[start..index], theme::TEXT);
+                push(job, font, &line[start..index], theme::text());
             }
             _ => {
                 let start = index;
@@ -405,7 +405,7 @@ fn json_line(job: &mut LayoutJob, line: &str, font: &FontId) {
                 {
                     index += 1;
                 }
-                push(job, font, &line[start..index], theme::TEXT);
+                push(job, font, &line[start..index], theme::text());
             }
         }
     }
@@ -428,7 +428,7 @@ fn markup_line(job: &mut LayoutJob, line: &str, font: &FontId) {
                 let end = line[index..]
                     .find("-->")
                     .map_or(bytes.len(), |offset| index + offset + 3);
-                push(job, font, &line[index..end], theme::TEXT_MUTED);
+                push(job, font, &line[index..end], theme::text_muted());
                 index = end;
             } else {
                 let end = find_tag_end(line, index);
@@ -447,7 +447,7 @@ fn markup_line(job: &mut LayoutJob, line: &str, font: &FontId) {
             let end = line[search_from..]
                 .find('<')
                 .map_or(bytes.len(), |offset| search_from + offset);
-            push(job, font, &line[index..end], theme::TEXT);
+            push(job, font, &line[index..end], theme::text());
             index = end;
         }
     }
@@ -483,7 +483,7 @@ fn find_tag_end(line: &str, start: usize) -> usize {
 
 fn highlight_tag(job: &mut LayoutJob, raw: &str, font: &FontId) {
     if raw.starts_with("<!") || raw.starts_with("<?") {
-        push(job, font, raw, theme::TEXT_MUTED);
+        push(job, font, raw, theme::text_muted());
         return;
     }
 
@@ -494,10 +494,10 @@ fn highlight_tag(job: &mut LayoutJob, raw: &str, font: &FontId) {
     while index < bytes.len() {
         match bytes[index] {
             b'<' => {
-                push(job, font, "<", theme::GRAY);
+                push(job, font, "<", theme::gray());
                 index += 1;
                 if bytes.get(index) == Some(&b'/') {
-                    push(job, font, "/", theme::GRAY);
+                    push(job, font, "/", theme::gray());
                     index += 1;
                 }
                 let start = index;
@@ -507,22 +507,22 @@ fn highlight_tag(job: &mut LayoutJob, raw: &str, font: &FontId) {
                 {
                     index += 1;
                 }
-                push(job, font, &raw[start..index], theme::BLUE);
+                push(job, font, &raw[start..index], theme::blue());
             }
             b'>' => {
-                push(job, font, ">", theme::GRAY);
+                push(job, font, ">", theme::gray());
                 index += 1;
             }
             b'/' if bytes.get(index + 1) == Some(&b'>') => {
-                push(job, font, "/>", theme::GRAY);
+                push(job, font, "/>", theme::gray());
                 index += 2;
             }
             b'/' => {
-                push(job, font, "/", theme::GRAY);
+                push(job, font, "/", theme::gray());
                 index += 1;
             }
             b'=' => {
-                push(job, font, "=", theme::GRAY);
+                push(job, font, "=", theme::gray());
                 expect_value = true;
                 index += 1;
             }
@@ -540,7 +540,7 @@ fn highlight_tag(job: &mut LayoutJob, raw: &str, font: &FontId) {
                         _ => index += 1,
                     }
                 }
-                push(job, font, &raw[start..index], theme::GREEN);
+                push(job, font, &raw[start..index], theme::green());
                 expect_value = false;
             }
             byte if byte.is_ascii_whitespace() => {
@@ -548,7 +548,7 @@ fn highlight_tag(job: &mut LayoutJob, raw: &str, font: &FontId) {
                 while index < bytes.len() && bytes[index].is_ascii_whitespace() {
                     index += 1;
                 }
-                push(job, font, &raw[start..index], theme::TEXT);
+                push(job, font, &raw[start..index], theme::text());
             }
             _ => {
                 let start = index;
@@ -563,9 +563,9 @@ fn highlight_tag(job: &mut LayoutJob, raw: &str, font: &FontId) {
                     font,
                     &raw[start..index],
                     if expect_value {
-                        theme::GREEN
+                        theme::green()
                     } else {
-                        theme::ACCENT_DARK
+                        theme::accent_strong()
                     },
                 );
                 expect_value = false;
@@ -662,7 +662,7 @@ mod tests {
         job.append("permission", 0.0, plain_format(&font));
         job.append(" now", 0.0, plain_format(&font));
         let text = job.text.clone();
-        let background = theme::ACCENT_SOFT;
+        let background = theme::accent_soft();
 
         let ranges = std::iter::once(6..16).collect::<Vec<_>>();
         paint_matches(&mut job, &ranges, background);
@@ -728,7 +728,7 @@ mod tests {
         let font = FontId::monospace(MESSAGE_FONT_SIZE);
 
         let start = line_job("GET / HTTP/1.1", LineRole::Start, Language::Plain, &font);
-        assert_eq!(start.sections[0].format.color, theme::BLUE);
+        assert_eq!(start.sections[0].format.color, theme::blue());
 
         let header = line_job(
             "Content-Type: text/html",
@@ -736,7 +736,7 @@ mod tests {
             Language::Plain,
             &font,
         );
-        assert_eq!(header.sections[0].format.color, theme::ACCENT_DARK);
+        assert_eq!(header.sections[0].format.color, theme::accent_strong());
         assert_eq!(
             &header.text
                 [header.sections[0].byte_range.start.0..header.sections[0].byte_range.end.0],
@@ -746,10 +746,10 @@ mod tests {
 
     #[test]
     fn status_colors_follow_the_status_class() {
-        assert_eq!(status_color("200"), theme::GREEN);
-        assert_eq!(status_color("301"), theme::BLUE);
-        assert_eq!(status_color("404"), theme::AMBER);
-        assert_eq!(status_color("500"), theme::RED);
-        assert_eq!(status_color("nope"), theme::TEXT_MUTED);
+        assert_eq!(status_color("200"), theme::green());
+        assert_eq!(status_color("301"), theme::blue());
+        assert_eq!(status_color("404"), theme::amber());
+        assert_eq!(status_color("500"), theme::red());
+        assert_eq!(status_color("nope"), theme::text_muted());
     }
 }

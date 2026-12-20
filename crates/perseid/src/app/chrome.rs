@@ -40,9 +40,9 @@ fn window_control(
     let (rect, response) = ui.allocate_exact_size(egui::vec2(26.0, 22.0), egui::Sense::click());
     let hovered = response.hovered();
     let (fill, color) = match control {
-        WindowControl::Close if hovered => (theme::RED, Color32::WHITE),
-        _ if hovered => (theme::ACCENT_WASH, theme::TEXT),
-        _ => (Color32::TRANSPARENT, theme::TEXT),
+        WindowControl::Close if hovered => (theme::red(), theme::on_accent()),
+        _ if hovered => (theme::accent_wash(), theme::text()),
+        _ => (Color32::TRANSPARENT, theme::text()),
     };
     if fill != Color32::TRANSPARENT {
         ui.painter().rect_filled(rect, 3.0, fill);
@@ -150,13 +150,13 @@ impl PerseidApp {
                 let widgets = &mut ui.style_mut().visuals.widgets;
                 widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
                 widgets.inactive.bg_stroke = Stroke::NONE;
-                widgets.inactive.fg_stroke = Stroke::new(1.0, theme::TEXT);
-                widgets.hovered.weak_bg_fill = theme::ACCENT_WASH;
+                widgets.inactive.fg_stroke = Stroke::new(1.0, theme::text());
+                widgets.hovered.weak_bg_fill = theme::accent_wash();
                 widgets.hovered.bg_stroke = Stroke::NONE;
-                widgets.hovered.fg_stroke = Stroke::new(1.0, theme::TEXT);
-                widgets.active.weak_bg_fill = theme::ACCENT_SOFT;
+                widgets.hovered.fg_stroke = Stroke::new(1.0, theme::text());
+                widgets.active.weak_bg_fill = theme::accent_soft();
                 widgets.active.bg_stroke = Stroke::NONE;
-                widgets.active.fg_stroke = Stroke::new(1.0, theme::TEXT);
+                widgets.active.fg_stroke = Stroke::new(1.0, theme::text());
 
                 self.project_menu(ui);
                 ui.menu_button("Perseid", |ui| {
@@ -247,7 +247,7 @@ impl PerseidApp {
                     egui::Align2::CENTER_CENTER,
                     "Perseid",
                     egui::FontId::proportional(10.5),
-                    theme::TEXT_MUTED,
+                    theme::text_muted(),
                 );
             }
 
@@ -285,26 +285,21 @@ impl PerseidApp {
     }
 
     pub(super) fn main_tabs(&mut self, ui: &mut egui::Ui) {
-        let shortcuts = [
-            ui.ctx().format_shortcut(&TAB_TARGET_SHORTCUT),
-            ui.ctx().format_shortcut(&TAB_PROXY_SHORTCUT),
-            ui.ctx().format_shortcut(&TAB_INTRUDER_SHORTCUT),
-            ui.ctx().format_shortcut(&TAB_REPEATER_SHORTCUT),
-            ui.ctx().format_shortcut(&TAB_SEQUENCER_SHORTCUT),
-            ui.ctx().format_shortcut(&TAB_DECODER_SHORTCUT),
-            ui.ctx().format_shortcut(&TAB_COMPARER_SHORTCUT),
-        ];
         let search_shortcut = ui.ctx().format_shortcut(&SEARCH_SHORTCUT);
-        ui.horizontal(|ui| {
-            for (index, (tab, label)) in MainTab::ALL.iter().enumerate() {
-                let response = main_tab_button(ui, self.main_tab == *tab, label)
-                    .on_hover_text(format!("{} ({})", label, shortcuts[index]));
+        ui.horizontal_wrapped(|ui| {
+            for (tab, label, shortcut) in &MainTab::ALL {
+                let response = main_tab_button(ui, self.main_tab == *tab, label).on_hover_text(
+                    format!("{} ({})", label, ui.ctx().format_shortcut(shortcut)),
+                );
                 if response.clicked() && self.main_tab != *tab {
                     self.main_tab = *tab;
                     ui.ctx().memory_mut(|memory| memory.stop_text_input());
                 }
             }
 
+            if ui.available_width() < 370.0 {
+                ui.end_row();
+            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if super::widgets::settings_button(ui, self.settings.open)
                     .on_hover_text("Settings")
@@ -322,9 +317,9 @@ impl PerseidApp {
                 self.capture_toggle(ui);
                 ui.separator();
                 if let Some(proxy) = &self.proxy {
-                    ui.colored_label(theme::GREEN, format!("proxy on {}", proxy.local_addr()));
+                    ui.colored_label(theme::green(), format!("proxy on {}", proxy.local_addr()));
                 } else {
-                    let response = ui.colored_label(theme::RED, "proxy not running");
+                    let response = ui.colored_label(theme::red(), "proxy not running");
                     if let Some(error) = &self.proxy_error {
                         response.on_hover_text(error);
                     }
@@ -347,7 +342,7 @@ impl PerseidApp {
                         .map_or(self.history.len() as u64, |status| status.http_count)
                 ))
                 .small()
-                .color(theme::TEXT_MUTED),
+                .color(theme::text_muted()),
             )
             .on_hover_text(format!(
                 "Recent HTTP cache: {} of {} body bytes. Cache limits never delete project captures.",
@@ -360,19 +355,19 @@ impl PerseidApp {
             let in_flight = self.history.in_flight();
             if in_flight > 0 {
                 ui.separator();
-                ui.colored_label(theme::BLUE, format!("{in_flight} in flight"));
+                ui.colored_label(theme::blue(), format!("{in_flight} in flight"));
             }
 
             let pending = self.intercept_queue.len() + self.websocket_intercept_queue.len();
             if pending > 0 {
                 ui.separator();
-                ui.colored_label(theme::AMBER, format!("{pending} awaiting intercept"));
+                ui.colored_label(theme::amber(), format!("{pending} awaiting intercept"));
             } else if self.proxy.is_some() && self.intercept_enabled {
                 ui.separator();
                 ui.label(
                     RichText::new("intercept armed")
                         .small()
-                        .color(theme::ACCENT_DARK),
+                        .color(theme::accent_strong()),
                 );
             }
 
@@ -383,17 +378,17 @@ impl PerseidApp {
                 .count();
             if repeater_pending > 0 {
                 ui.separator();
-                ui.colored_label(theme::BLUE, format!("{repeater_pending} Repeater pending"));
+                ui.colored_label(theme::blue(), format!("{repeater_pending} Repeater pending"));
             }
 
             if let Some(summary) = self.intruder.status_summary() {
                 ui.separator();
-                ui.colored_label(theme::BLUE, summary);
+                ui.colored_label(theme::blue(), summary);
             }
 
             if let Some(summary) = self.sequencer.status_summary() {
                 ui.separator();
-                ui.colored_label(theme::BLUE, summary);
+                ui.colored_label(theme::blue(), summary);
             }
 
             if let Some(proxy) = &self.proxy {
@@ -401,7 +396,7 @@ impl PerseidApp {
                 if dropped > 0 {
                     ui.separator();
                     ui.colored_label(
-                        theme::AMBER,
+                        theme::amber(),
                         format!("{dropped} events dropped (consumer too slow)"),
                     );
                 }
@@ -409,20 +404,20 @@ impl PerseidApp {
                 if rejected > 0 {
                     ui.separator();
                     ui.colored_label(
-                        theme::AMBER,
+                        theme::amber(),
                         format!("{rejected} rejected by connection limits"),
                     );
                 }
                 let blocked = proxy.blocked_by_scope();
                 if blocked > 0 {
                     ui.separator();
-                    ui.colored_label(theme::AMBER, format!("{blocked} blocked by scope"));
+                    ui.colored_label(theme::amber(), format!("{blocked} blocked by scope"));
                 }
             }
 
             if self.paused {
                 ui.separator();
-                ui.colored_label(theme::AMBER, "capture paused");
+                ui.colored_label(theme::amber(), "capture paused");
             }
 
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

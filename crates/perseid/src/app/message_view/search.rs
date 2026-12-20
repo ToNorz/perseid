@@ -80,9 +80,9 @@ impl MessageSearch {
             updated.paint(job);
             return;
         }
-        highlight::paint_matches(job, &self.ranges, theme::SEARCH_MATCH);
+        highlight::paint_matches(job, &self.ranges, theme::search_match());
         if let Some(active) = self.active_range() {
-            highlight::paint_matches(job, std::slice::from_ref(active), theme::SEARCH_ACTIVE);
+            highlight::paint_matches(job, std::slice::from_ref(active), theme::search_active());
         }
     }
 
@@ -134,7 +134,7 @@ fn search_footer(
         ui.painter().hline(
             rect.x_range(),
             footer_top - 3.0,
-            Stroke::new(1.0, theme::BORDER),
+            Stroke::new(1.0, theme::border()),
         );
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
@@ -149,7 +149,7 @@ fn search_footer(
             let count = highlight_count(search.ranges.len());
             let count_width = ui.fonts_mut(|fonts| {
                 fonts
-                    .layout_no_wrap(count, FontId::proportional(11.0), theme::TEXT_MUTED)
+                    .layout_no_wrap(count, FontId::proportional(11.0), theme::text_muted())
                     .size()
                     .x
             });
@@ -180,7 +180,7 @@ fn search_footer(
             ui.label(
                 RichText::new(highlight_count(search.ranges.len()))
                     .size(11.0)
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             )
             .on_hover_text(search.active.map_or_else(
                 || "No highlight selected".to_owned(),
@@ -290,7 +290,7 @@ mod tests {
         assert!(
             job.sections
                 .iter()
-                .any(|section| section.format.background == theme::SEARCH_MATCH)
+                .any(|section| section.format.background == theme::search_match())
         );
     }
 }

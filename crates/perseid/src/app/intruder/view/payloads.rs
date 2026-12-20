@@ -21,7 +21,7 @@ impl PerseidApp {
             .min_size(230.0)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(6)),
             )
             .show(ui, |ui| {
@@ -32,7 +32,7 @@ impl PerseidApp {
                         let state = &mut self.intruder;
                         ui.horizontal(|ui| {
                             ui.label(
-                                RichText::new("Payloads").strong().color(theme::TEXT),
+                                RichText::new("Payloads").strong().color(theme::text()),
                             );
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
@@ -44,7 +44,7 @@ impl PerseidApp {
                                             if state.payload_count() == 1 { "" } else { "s" }
                                         ))
                                         .small()
-                                        .color(theme::TEXT_MUTED),
+                                        .color(theme::text_muted()),
                                     );
                                 },
                             );
@@ -56,11 +56,11 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new("Payload position")
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                             ui.label(
                                 RichText::new("All positions share one payload set")
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         } else {
                             let positions =
@@ -68,7 +68,7 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new("Payload position")
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                             if positions == 0 {
                                 ui.label(
@@ -76,7 +76,7 @@ impl PerseidApp {
                                         "Add at least one § position to the request first.",
                                     )
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                                 );
                             } else {
                                 let active = state.active_set.min(positions - 1);
@@ -103,18 +103,18 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new("Request count")
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                             ui.label(
                                 RichText::new(state.request_count().to_string())
                                     .strong()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                             ui.separator();
                             ui.label(
                                 RichText::new(state.attack.label())
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                         });
                         ui.add_space(3.0);
@@ -124,12 +124,12 @@ impl PerseidApp {
                         ui.label(
                             RichText::new("Payload list")
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                         ui.label(
                             RichText::new("One payload per line; blank lines are ignored.")
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                         ui.add_space(2.0);
                         let set = state.active_set_mut();
@@ -170,7 +170,7 @@ impl PerseidApp {
                         ui.label(
                             RichText::new(state.attack.description())
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                         ui.add_space(4.0);
                         ui.label(
@@ -178,7 +178,7 @@ impl PerseidApp {
                                 "Intruder talks directly to the target, like Repeater. Proxy interception, matching rules, and capture do not apply.",
                             )
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                         );
                     });
             });
