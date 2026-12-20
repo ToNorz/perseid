@@ -96,9 +96,9 @@ pub fn status_text(item: &HistoryItem) -> String {
 pub fn status_color(item: &HistoryItem) -> Color32 {
     let Some(status) = item.status() else {
         return if item.is_in_flight() || item.is_dropped() {
-            theme::GRAY
+            theme::gray()
         } else {
-            theme::RED
+            theme::red()
         };
     };
     status_class_color(status)
@@ -107,11 +107,11 @@ pub fn status_color(item: &HistoryItem) -> Color32 {
 /// Color for an HTTP status code: 2xx green, 3xx blue, 4xx amber, 5xx red.
 pub fn status_class_color(status: u16) -> Color32 {
     match status / 100 {
-        2 => theme::GREEN,
-        3 => theme::BLUE,
-        4 => theme::AMBER,
-        5 => theme::RED,
-        _ => theme::GRAY,
+        2 => theme::green(),
+        3 => theme::blue(),
+        4 => theme::amber(),
+        5 => theme::red(),
+        _ => theme::gray(),
     }
 }
 
@@ -833,7 +833,7 @@ mod tests {
 
         assert!(item.is_dropped());
         assert_eq!(status_text(&item), "");
-        assert_eq!(status_color(&item), theme::GRAY);
+        assert_eq!(status_color(&item), theme::gray());
     }
 
     #[test]

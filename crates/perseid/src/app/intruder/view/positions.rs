@@ -17,7 +17,7 @@ impl PerseidApp {
         egui::Panel::top(INTRUDER_POSITIONS_ID)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::symmetric(10, 4)),
             )
             .show(ui, |ui| {
@@ -26,7 +26,7 @@ impl PerseidApp {
                     ui.label(
                         RichText::new("Positions")
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     );
                     if ui
                         .button("Add §")
@@ -68,19 +68,19 @@ impl PerseidApp {
                                 selection.end.saturating_sub(selection.start)
                             ))
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                         );
                     }
                 });
 
                 if let Some(error) = &state.error {
                     ui.add(
-                        Label::new(RichText::new(error).small().color(theme::RED)).truncate(),
+                        Label::new(RichText::new(error).small().color(theme::red())).truncate(),
                     )
                     .on_hover_text(error);
                 } else if let Some(notice) = &state.notice {
                     ui.add(
-                        Label::new(RichText::new(notice).small().color(theme::AMBER)).truncate(),
+                        Label::new(RichText::new(notice).small().color(theme::amber())).truncate(),
                     )
                     .on_hover_text(notice);
                 }
@@ -161,9 +161,9 @@ impl PositionStatus {
 
     fn color(self) -> Color32 {
         match self {
-            Self::None => theme::TEXT_MUTED,
-            Self::Count(_) => theme::ACCENT_DARK,
-            Self::Unclosed => theme::RED,
+            Self::None => theme::text_muted(),
+            Self::Count(_) => theme::accent_strong(),
+            Self::Unclosed => theme::red(),
         }
     }
 }
@@ -188,8 +188,8 @@ mod tests {
         assert_eq!(PositionStatus::Count(1).label(), "1 payload position");
         assert_eq!(PositionStatus::Count(3).label(), "3 payload positions");
         assert_eq!(PositionStatus::Unclosed.label(), "unclosed § marker");
-        assert_eq!(PositionStatus::None.color(), theme::TEXT_MUTED);
-        assert_eq!(PositionStatus::Count(1).color(), theme::ACCENT_DARK);
-        assert_eq!(PositionStatus::Unclosed.color(), theme::RED);
+        assert_eq!(PositionStatus::None.color(), theme::text_muted());
+        assert_eq!(PositionStatus::Count(1).color(), theme::accent_strong());
+        assert_eq!(PositionStatus::Unclosed.color(), theme::red());
     }
 }

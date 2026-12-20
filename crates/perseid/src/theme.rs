@@ -1,11 +1,6 @@
-//! Warm, high-contrast light theme used by the desktop UI.
-//!
-//! The palette stays close to white, with soft orange-tinted surfaces for
-//! hierarchy and the Perseid coral-orange accent for selection and focus.
-//! Text is deliberately near-black rather than muted grey: Burp's dense
-//! workspaces remain readable at small sizes because the type is dark and
-//! sharply rendered, not because the font is large.
+//! Shared light and dark palettes for egui widgets and custom painting.
 
+use std::cell::Cell;
 use std::sync::Arc;
 
 use egui::epaint::text::{HintingTarget, SmoothHinting};
@@ -22,64 +17,117 @@ const UI_FONT: &[u8] = include_bytes!("../assets/Selawik-Regular.ttf");
 /// See `assets/DroidSansFallback-NOTICE.txt` and `assets/README.md`.
 const CJK_FONT: &[u8] = include_bytes!("../assets/DroidSansFallback.ttf");
 
-pub const CANVAS: Color32 = Color32::from_rgb(0xf8, 0xf6, 0xf2);
-pub const SURFACE: Color32 = Color32::from_rgb(0xff, 0xfe, 0xfc);
-pub const SURFACE_ALT: Color32 = Color32::from_rgb(0xf4, 0xef, 0xe9);
-pub const SURFACE_TINT: Color32 = Color32::from_rgb(0xfb, 0xf7, 0xf2);
-pub const BORDER: Color32 = Color32::from_rgb(0xde, 0xd5, 0xcb);
-pub const TEXT: Color32 = Color32::from_rgb(0x1d, 0x1a, 0x17);
-pub const TEXT_MUTED: Color32 = Color32::from_rgb(0x3b, 0x35, 0x2f);
-pub const ACCENT: Color32 = Color32::from_rgb(0xff, 0x4d, 0x2b);
-pub const ACCENT_DARK: Color32 = Color32::from_rgb(0xad, 0x2f, 0x15);
-pub const ACCENT_SOFT: Color32 = Color32::from_rgb(0xff, 0xdd, 0xd3);
-pub const ACCENT_WASH: Color32 = Color32::from_rgb(0xff, 0xf3, 0xef);
-pub const SELECTED: Color32 = Color32::from_rgb(0xfb, 0xd9, 0xcd);
-/// Background for search matches in message text. Warm yellow keeps the
-/// syntax colors legible while matching Burp's highlight convention.
-pub const SEARCH_MATCH: Color32 = Color32::from_rgb(0xff, 0xe8, 0x94);
-pub const SEARCH_ACTIVE: Color32 = Color32::from_rgb(0xff, 0xbf, 0x5e);
-pub const GREEN: Color32 = Color32::from_rgb(0x1e, 0x6a, 0x3e);
-pub const BLUE: Color32 = Color32::from_rgb(0x1d, 0x5d, 0x90);
-pub const AMBER: Color32 = Color32::from_rgb(0x86, 0x50, 0x00);
-pub const RED: Color32 = Color32::from_rgb(0xa3, 0x28, 0x1d);
-pub const GRAY: Color32 = Color32::from_rgb(0x5b, 0x54, 0x4d);
+const APPEARANCE_KEY: &str = "perseid.appearance";
 
-pub fn apply(ctx: &egui::Context) {
-    install_fonts(ctx);
-    ctx.set_theme(egui::Theme::Light);
-
-    let mut style = (*ctx.style_of(egui::Theme::Light)).clone();
-    style.visuals = visuals();
-    // Sub-pixel glyph binning improves kerning at the cost of blurrier text.
-    // Burp-style dense text benefits more from crisp stems and dark ink.
-    style.visuals.text_options.subpixel_binning = false;
-    style.visuals.text_options.font_hinting = true;
-    // Burp-style chrome stays compact vertically, but controls need enough
-    // padding and separation to scan and click comfortably. These are slightly
-    // roomier than egui's dense defaults without wasting editor space.
-    style.spacing.item_spacing = egui::vec2(8.0, 4.0);
-    style.spacing.button_padding = egui::vec2(8.0, 4.0);
-    style.spacing.interact_size.y = 24.0;
-    style.spacing.menu_margin = egui::Margin::same(5);
-    style
-        .text_styles
-        .insert(TextStyle::Heading, FontId::proportional(16.0));
-    style
-        .text_styles
-        .insert(TextStyle::Body, FontId::proportional(12.5));
-    style
-        .text_styles
-        .insert(TextStyle::Button, FontId::proportional(12.5));
-    style
-        .text_styles
-        .insert(TextStyle::Small, FontId::proportional(11.0));
-    style
-        .text_styles
-        .insert(TextStyle::Monospace, FontId::monospace(11.5));
-    ctx.set_style_of(egui::Theme::Light, style);
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Appearance {
+    #[default]
+    Light,
+    Dark,
 }
 
-fn install_fonts(ctx: &egui::Context) {
+// Custom painters and syntax layout helpers also run outside egui::Ui.
+// Keep the active palette on the UI thread, including immediate viewports.
+thread_local! {
+    static ACTIVE: Cell<Appearance> = const { Cell::new(Appearance::Light) };
+}
+
+impl Appearance {
+    pub fn load(storage: &dyn eframe::Storage) -> Self {
+        match storage.get_string(APPEARANCE_KEY).as_deref() {
+            Some("dark") => Self::Dark,
+            _ => Self::Light,
+        }
+    }
+
+    pub fn save(self, storage: &mut dyn eframe::Storage) {
+        match self {
+            Self::Dark => storage.set_string(APPEARANCE_KEY, "dark".into()),
+            Self::Light => storage.remove_string(APPEARANCE_KEY),
+        }
+    }
+
+    pub fn apply(self, ctx: &egui::Context) {
+        ACTIVE.set(self);
+        let theme = match self {
+            Self::Light => egui::Theme::Light,
+            Self::Dark => egui::Theme::Dark,
+        };
+        let mut style = (*ctx.style_of(theme)).clone();
+        style.visuals = visuals(self);
+        // Sub-pixel glyph binning improves kerning at the cost of blurrier text.
+        // Burp-style dense text benefits more from crisp stems and dark ink.
+        style.visuals.text_options.subpixel_binning = false;
+        style.visuals.text_options.font_hinting = true;
+        // Burp-style chrome stays compact vertically, but controls need enough
+        // padding and separation to scan and click comfortably. These are slightly
+        // roomier than egui's dense defaults without wasting editor space.
+        style.spacing.item_spacing = egui::vec2(8.0, 4.0);
+        style.spacing.button_padding = egui::vec2(8.0, 4.0);
+        style.spacing.interact_size.y = 24.0;
+        style.spacing.menu_margin = egui::Margin::same(5);
+        style
+            .text_styles
+            .insert(TextStyle::Heading, FontId::proportional(16.0));
+        style
+            .text_styles
+            .insert(TextStyle::Body, FontId::proportional(12.5));
+        style
+            .text_styles
+            .insert(TextStyle::Button, FontId::proportional(12.5));
+        style
+            .text_styles
+            .insert(TextStyle::Small, FontId::proportional(11.0));
+        style
+            .text_styles
+            .insert(TextStyle::Monospace, FontId::monospace(11.5));
+        ctx.set_style_of(theme, style);
+        ctx.set_theme(theme);
+        ctx.request_repaint();
+    }
+}
+
+pub fn pair(light: u32, dark: u32) -> Color32 {
+    let rgb = match ACTIVE.get() {
+        Appearance::Light => light,
+        Appearance::Dark => dark,
+    };
+    let [_, r, g, b] = rgb.to_be_bytes();
+    Color32::from_rgb(r, g, b)
+}
+
+macro_rules! palette {
+    ($($name:ident: $light:literal, $dark:literal;)*) => {
+        $(pub fn $name() -> Color32 { pair($light, $dark) })*
+    };
+}
+
+palette! {
+    //              Light     Dark
+    canvas:         0xf8f6f2, 0x17181c;
+    surface:        0xfffefc, 0x21232a;
+    surface_alt:    0xf4efe9, 0x2b2e37;
+    surface_tint:   0xfbf7f2, 0x262830;
+    editor:         0xffffff, 0x181a20;
+    border:         0xded5cb, 0x484c58;
+    text:           0x1d1a17, 0xf3f2f0;
+    text_muted:     0x3b352f, 0xd3d4db;
+    accent:         0xff4d2b, 0xff8567;
+    accent_strong:  0xad2f15, 0xffa48d;
+    on_accent:      0xffffff, 0x241611;
+    accent_soft:    0xffddd3, 0x57352f;
+    accent_wash:    0xfff3ef, 0x392c2c;
+    selected:       0xfbd9cd, 0x553932;
+    search_match:   0xffe894, 0x50431f;
+    search_active:  0xffbf5e, 0x724124;
+    green:          0x1e6a3e, 0x88dea8;
+    blue:           0x1d5d90, 0x92cbff;
+    amber:          0x865000, 0xffce7a;
+    red:            0xa3281d, 0xff998c;
+    gray:           0x5b544d, 0xb6b8c2;
+}
+
+pub fn install_fonts(ctx: &egui::Context) {
     let mut fonts = FontDefinitions::default();
     let tweak = FontTweak {
         hinting: Some(true),
@@ -117,66 +165,89 @@ fn install_fonts(ctx: &egui::Context) {
     ctx.set_fonts(fonts);
 }
 
-fn visuals() -> egui::Visuals {
-    let mut visuals = egui::Visuals::light();
-    visuals.dark_mode = false;
-    visuals.panel_fill = CANVAS;
-    visuals.window_fill = SURFACE;
-    visuals.extreme_bg_color = Color32::WHITE;
-    visuals.text_edit_bg_color = Some(Color32::WHITE);
-    visuals.faint_bg_color = SURFACE_TINT;
-    visuals.code_bg_color = SURFACE_ALT;
-    visuals.hyperlink_color = ACCENT_DARK;
-    visuals.warn_fg_color = AMBER;
-    visuals.error_fg_color = RED;
-    visuals.weak_text_color = Some(GRAY);
-    visuals.window_stroke = Stroke::new(1.0, BORDER);
+fn visuals(appearance: Appearance) -> egui::Visuals {
+    let mut visuals = match appearance {
+        Appearance::Light => egui::Visuals::light(),
+        Appearance::Dark => egui::Visuals::dark(),
+    };
+    visuals.panel_fill = canvas();
+    visuals.window_fill = surface();
+    visuals.extreme_bg_color = editor();
+    visuals.text_edit_bg_color = Some(editor());
+    visuals.faint_bg_color = surface_tint();
+    visuals.code_bg_color = surface_alt();
+    visuals.hyperlink_color = accent_strong();
+    visuals.warn_fg_color = amber();
+    visuals.error_fg_color = red();
+    visuals.weak_text_color = Some(gray());
+    visuals.window_stroke = Stroke::new(1.0, border());
     visuals.window_corner_radius = CornerRadius::same(8);
     visuals.menu_corner_radius = CornerRadius::same(6);
-    visuals.selection.bg_fill = SELECTED;
-    visuals.selection.stroke = Stroke::new(1.0, ACCENT);
+    visuals.selection.bg_fill = selected();
+    visuals.selection.stroke = Stroke::new(1.0, accent());
     visuals.interact_cursor = Some(egui::CursorIcon::PointingHand);
     visuals.indent_has_left_vline = false;
     visuals.collapsing_header_frame = false;
     visuals.striped = true;
 
     let widgets = &mut visuals.widgets;
-    widgets.noninteractive.bg_fill = SURFACE;
-    widgets.noninteractive.weak_bg_fill = SURFACE;
-    widgets.noninteractive.bg_stroke = Stroke::new(1.0, BORDER);
-    widgets.noninteractive.fg_stroke = Stroke::new(1.0, TEXT);
+    widgets.noninteractive.bg_fill = surface();
+    widgets.noninteractive.weak_bg_fill = surface();
+    widgets.noninteractive.bg_stroke = Stroke::new(1.0, border());
+    widgets.noninteractive.fg_stroke = Stroke::new(1.0, text());
     widgets.noninteractive.corner_radius = CornerRadius::same(4);
 
-    widgets.inactive.bg_fill = SURFACE;
-    widgets.inactive.weak_bg_fill = SURFACE_ALT;
-    widgets.inactive.bg_stroke = Stroke::new(1.0, BORDER);
-    widgets.inactive.fg_stroke = Stroke::new(1.0, TEXT);
+    widgets.inactive.bg_fill = surface();
+    widgets.inactive.weak_bg_fill = surface_alt();
+    widgets.inactive.bg_stroke = Stroke::new(1.0, border());
+    widgets.inactive.fg_stroke = Stroke::new(1.0, text());
     widgets.inactive.corner_radius = CornerRadius::same(4);
 
-    widgets.hovered.bg_fill = ACCENT_WASH;
-    widgets.hovered.weak_bg_fill = ACCENT_WASH;
-    widgets.hovered.bg_stroke = Stroke::new(1.0, ACCENT);
-    widgets.hovered.fg_stroke = Stroke::new(1.0, TEXT);
+    widgets.hovered.bg_fill = accent_wash();
+    widgets.hovered.weak_bg_fill = accent_wash();
+    widgets.hovered.bg_stroke = Stroke::new(1.0, accent());
+    widgets.hovered.fg_stroke = Stroke::new(1.0, text());
     widgets.hovered.corner_radius = CornerRadius::same(4);
 
-    widgets.active.bg_fill = ACCENT_SOFT;
-    widgets.active.weak_bg_fill = ACCENT_SOFT;
-    widgets.active.bg_stroke = Stroke::new(1.0, ACCENT);
-    widgets.active.fg_stroke = Stroke::new(1.0, TEXT);
+    widgets.active.bg_fill = accent_soft();
+    widgets.active.weak_bg_fill = accent_soft();
+    widgets.active.bg_stroke = Stroke::new(1.0, accent());
+    widgets.active.fg_stroke = Stroke::new(1.0, text());
     widgets.active.corner_radius = CornerRadius::same(4);
 
-    widgets.open.bg_fill = ACCENT_SOFT;
-    widgets.open.weak_bg_fill = ACCENT_SOFT;
-    widgets.open.bg_stroke = Stroke::new(1.0, ACCENT);
-    widgets.open.fg_stroke = Stroke::new(1.0, TEXT);
+    widgets.open.bg_fill = accent_soft();
+    widgets.open.weak_bg_fill = accent_soft();
+    widgets.open.bg_stroke = Stroke::new(1.0, accent());
+    widgets.open.fg_stroke = Stroke::new(1.0, text());
     widgets.open.corner_radius = CornerRadius::same(4);
 
     visuals
 }
 
 #[cfg(test)]
-mod font_tests {
+mod tests {
     use super::*;
+
+    #[test]
+    fn switching_modes_updates_widgets_and_custom_painters_together() {
+        let ctx = egui::Context::default();
+        for (appearance, mode, dark) in [
+            (Appearance::Light, egui::Theme::Light, false),
+            (Appearance::Dark, egui::Theme::Dark, true),
+            (Appearance::Light, egui::Theme::Light, false),
+        ] {
+            appearance.apply(&ctx);
+            let style = ctx.style_of(mode);
+            let visuals = &style.visuals;
+            assert_eq!(visuals.dark_mode, dark);
+            assert_eq!(visuals.panel_fill, canvas());
+            assert_eq!(visuals.window_fill, surface());
+            assert_eq!(visuals.widgets.inactive.fg_stroke.color, text());
+            assert_eq!(visuals.text_edit_bg_color, Some(editor()));
+            assert_eq!(text().r() > editor().r(), dark);
+            assert_eq!(on_accent().r() < accent_strong().r(), dark);
+        }
+    }
 
     #[test]
     fn message_and_ui_fonts_cover_cjk_text() {

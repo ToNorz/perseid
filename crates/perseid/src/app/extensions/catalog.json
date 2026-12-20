@@ -1,0 +1,32 @@
+[
+  {
+    "name": "JSON formatter",
+    "description": "Pretty-print JSON from a message body or pasted text.",
+    "steps": ["body_or_text", "pretty_json"]
+  },
+  {
+    "name": "Query parameters",
+    "description": "List decoded name and value pairs from a URL or HTTP request, including repeated keys.",
+    "steps": ["query_pairs"]
+  },
+  {
+    "name": "Header viewer",
+    "description": "Keep the request or status line and headers. Drop the body.",
+    "steps": ["headers"]
+  },
+  {
+    "name": "Cookie viewer",
+    "description": "Show each Set-Cookie header in an HTTP response on its own line.",
+    "steps": [{"header": "Set-Cookie"}]
+  },
+  {
+    "name": "Base64 reader",
+    "description": "Decode standard or URL-safe Base64 into UTF-8 text.",
+    "steps": ["trim", "base64_decode"]
+  },
+  {
+    "name": "Unique lines",
+    "description": "Remove duplicate lines while preserving the order of first appearance.",
+    "steps": ["unique_lines"]
+  }
+]

@@ -27,30 +27,30 @@ impl PerseidApp {
             .min_size(170.0)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(4)),
             )
             .show(ui, |ui| {
                 egui::Panel::top(INTRUDER_RESULTS_HEADER_ID)
                     .frame(
                         egui::Frame::NONE
-                            .fill(theme::SURFACE_ALT)
+                            .fill(theme::surface_alt())
                             .inner_margin(egui::Margin::symmetric(8, 3)),
                     )
                     .show(ui, |ui| {
                         let state = &mut self.intruder;
                         ui.horizontal(|ui| {
-                            ui.label(RichText::new("Results").strong().color(theme::TEXT));
+                            ui.label(RichText::new("Results").strong().color(theme::text()));
                             if state.running {
                                 ui.spinner();
                             }
                             ui.label(
                                 RichText::new(format!("{} / {}", state.received, state.total))
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                             if let Some(note) = &state.finished_note {
-                                ui.label(RichText::new(note).small().color(theme::TEXT_MUTED));
+                                ui.label(RichText::new(note).small().color(theme::text_muted()));
                             }
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
@@ -76,7 +76,7 @@ impl PerseidApp {
                                         ui.label(
                                             RichText::new(view::format_duration(started.elapsed()))
                                                 .small()
-                                                .color(theme::TEXT_MUTED),
+                                                .color(theme::text_muted()),
                                         );
                                     }
                                 },
@@ -90,13 +90,13 @@ impl PerseidApp {
                     .min_size(220.0)
                     .frame(
                         egui::Frame::NONE
-                            .fill(theme::SURFACE)
+                            .fill(theme::surface())
                             .inner_margin(egui::Margin::same(4)),
                     )
                     .show(ui, |ui| self.intruder_detail(ui));
 
                 egui::CentralPanel::default()
-                    .frame(egui::Frame::NONE.fill(theme::SURFACE))
+                    .frame(egui::Frame::NONE.fill(theme::surface()))
                     .show(ui, |ui| self.intruder_result_table(ui));
             });
     }
@@ -139,7 +139,7 @@ impl PerseidApp {
                 .header(20.0, |mut header| {
                     for title in ["#", "Payloads", "Status", "Length", "Time"] {
                         header.col(|ui| {
-                            ui.label(RichText::new(title).strong().small().color(theme::TEXT));
+                            ui.label(RichText::new(title).strong().small().color(theme::text()));
                         });
                     }
                 })
@@ -151,7 +151,7 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(result.sequence.to_string())
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                         });
                         let payloads = result.payloads.join(" · ");
@@ -164,7 +164,7 @@ impl PerseidApp {
                                         payloads.clone()
                                     })
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                                 )
                                 .truncate(),
                             )
@@ -179,7 +179,7 @@ impl PerseidApp {
                                 );
                             }
                             RepeaterResult::Failed { .. } => {
-                                ui.label(RichText::new("error").small().color(theme::RED));
+                                ui.label(RichText::new("error").small().color(theme::red()));
                             }
                         });
                         row.col(|ui| {
@@ -189,13 +189,13 @@ impl PerseidApp {
                                 }
                                 RepeaterResult::Failed { .. } => "—".to_string(),
                             };
-                            ui.label(RichText::new(length).small().color(theme::TEXT));
+                            ui.label(RichText::new(length).small().color(theme::text()));
                         });
                         row.col(|ui| {
                             ui.label(
                                 RichText::new(view::format_duration(result.duration))
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                         });
 
@@ -236,11 +236,15 @@ impl PerseidApp {
         let mut pane = state.detail_pane;
         let mut view_mode = state.detail_view;
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Selected result").strong().color(theme::TEXT));
+            ui.label(
+                RichText::new("Selected result")
+                    .strong()
+                    .color(theme::text()),
+            );
             ui.label(
                 RichText::new(format!("#{}", result.sequence))
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
             match &result.result {
                 RepeaterResult::Response { status, reason, .. } => {
@@ -255,13 +259,13 @@ impl PerseidApp {
                     );
                 }
                 RepeaterResult::Failed { .. } => {
-                    ui.colored_label(theme::RED, RichText::new("request failed").strong());
+                    ui.colored_label(theme::red(), RichText::new("request failed").strong());
                 }
             }
             ui.label(
                 RichText::new(view::format_duration(result.duration))
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
             );
         });
         if !result.payloads.is_empty() {
@@ -269,7 +273,7 @@ impl PerseidApp {
                 Label::new(
                     RichText::new(format!("Payloads: {}", result.payloads.join(" · ")))
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 )
                 .truncate(),
             )
@@ -302,7 +306,11 @@ impl PerseidApp {
         {
             let notes = detail.notes();
             if !notes.is_empty() {
-                ui.label(RichText::new(notes.join(" · ")).small().color(theme::AMBER));
+                ui.label(
+                    RichText::new(notes.join(" · "))
+                        .small()
+                        .color(theme::amber()),
+                );
             }
         }
 

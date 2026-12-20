@@ -235,7 +235,7 @@ impl PerseidApp {
             .min_size(210.0)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(4)),
             )
             .show(ui, |ui| {
@@ -250,7 +250,7 @@ impl PerseidApp {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(0)),
             )
             .show(ui, |ui| {
@@ -261,14 +261,14 @@ impl PerseidApp {
                         .min_size(190.0)
                         .frame(
                             egui::Frame::NONE
-                                .fill(theme::SURFACE)
+                                .fill(theme::surface())
                                 .inner_margin(egui::Margin::same(5)),
                         )
                         .show(ui, |ui| self.detail_panel(ui));
                 }
 
                 egui::CentralPanel::default()
-                    .frame(egui::Frame::NONE.fill(theme::SURFACE))
+                    .frame(egui::Frame::NONE.fill(theme::surface()))
                     .show(ui, |ui| {
                         let action = self.site_map_contents(ui, &map, &tree, node_changed);
                         if let Some(action) = action {
@@ -283,7 +283,7 @@ impl PerseidApp {
 
     fn site_map_toolbar(&mut self, ui: &mut egui::Ui) {
         egui::Frame::NONE
-            .fill(theme::SURFACE)
+            .fill(theme::surface())
             .inner_margin(egui::Margin::symmetric(10, 5))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -347,7 +347,7 @@ impl PerseidApp {
     ) -> Option<SiteMapRowAction> {
         let mut menu_action = None;
         egui::Frame::NONE
-            .fill(theme::SURFACE)
+            .fill(theme::surface())
             .inner_margin(egui::Margin::symmetric(8, 3))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -605,17 +605,17 @@ impl PerseidApp {
                         let host = format!("{}://{}", entry.scheme, entry.host);
                         row.col(|ui| {
                             ui.add(
-                                Label::new(RichText::new(&host).small().color(theme::TEXT))
+                                Label::new(RichText::new(&host).small().color(theme::text()))
                                     .truncate(),
                             )
                             .on_hover_text(entry.url());
                         });
                         row.col(|ui| {
-                            ui.label(RichText::new(&entry.method).small().color(theme::TEXT));
+                            ui.label(RichText::new(&entry.method).small().color(theme::text()));
                         });
                         row.col(|ui| {
                             ui.add(
-                                Label::new(RichText::new(&entry.path).small().color(theme::TEXT))
+                                Label::new(RichText::new(&entry.path).small().color(theme::text()))
                                     .truncate(),
                             )
                             .on_hover_text(entry.url());
@@ -625,7 +625,7 @@ impl PerseidApp {
                                 let response =
                                     ui.allocate_response(egui::vec2(12.0, 12.0), Sense::hover());
                                 let center = response.rect.center();
-                                let stroke = Stroke::new(1.6, theme::GREEN);
+                                let stroke = Stroke::new(1.6, theme::green());
                                 ui.painter().line_segment(
                                     [
                                         center + egui::vec2(-3.5, 0.0),
@@ -659,14 +659,14 @@ impl PerseidApp {
                             let color = entry
                                 .status
                                 .map(view::status_class_color)
-                                .unwrap_or(theme::GRAY);
+                                .unwrap_or(theme::gray());
                             ui.label(RichText::new(entry.status_label()).small().color(color));
                         });
                         row.col(|ui| {
                             ui.label(
                                 RichText::new(entry.length.to_string())
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             )
                             .on_hover_text(view::human_bytes(entry.length));
                         });
@@ -676,14 +676,14 @@ impl PerseidApp {
                                 Label::new(
                                     RichText::new(if mime.is_empty() { "-" } else { &mime })
                                         .small()
-                                        .color(theme::TEXT),
+                                        .color(theme::text()),
                                 )
                                 .truncate(),
                             );
                         });
                         row.col(|ui| {
                             ui.add(
-                                Label::new(RichText::new(&entry.title).small().color(theme::TEXT))
+                                Label::new(RichText::new(&entry.title).small().color(theme::text()))
                                     .truncate(),
                             )
                             .on_hover_text(&entry.title);
@@ -693,7 +693,7 @@ impl PerseidApp {
                                 Label::new(
                                     RichText::new(site_row.notes)
                                         .small()
-                                        .color(theme::TEXT_MUTED),
+                                        .color(theme::text_muted()),
                                 )
                                 .truncate(),
                             )
@@ -709,7 +709,7 @@ impl PerseidApp {
                             ui.label(
                                 RichText::new(site_map_time(entry.timestamp))
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             )
                             .on_hover_text(format!(
                                 "Latest of {} captured request{}",
@@ -934,14 +934,14 @@ impl PerseidApp {
                             "Filters only change what is displayed. Hidden traffic stays in the history and reappears when a filter is relaxed.",
                         )
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                     );
                     ui.add_space(8.0);
 
                     ui.label(
                         RichText::new("Request type")
                             .strong()
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                     );
                     changed |= ui
                         .checkbox(
@@ -965,7 +965,7 @@ impl PerseidApp {
                     ui.label(
                         RichText::new("MIME type")
                             .strong()
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                     );
                     ui.columns(2, |columns| {
                         changed |= columns[0]
@@ -983,7 +983,7 @@ impl PerseidApp {
                     ui.label(
                         RichText::new("Status code")
                             .strong()
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                     );
                     changed |= ui
                         .checkbox(&mut filter.hide_4xx, "Hide 4xx responses")
@@ -993,7 +993,7 @@ impl PerseidApp {
                     ui.label(
                         RichText::new("Folders")
                             .strong()
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                     );
                     changed |= ui
                         .checkbox(&mut filter.hide_empty_folders, "Hide empty folders")
@@ -1039,7 +1039,7 @@ impl PerseidApp {
                         RichText::new("Scope rules")
                             .size(14.0)
                             .strong()
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                     );
                     ui.label(
                         "Scope filters the site map and HTTP history. It can also block \
@@ -1072,7 +1072,7 @@ impl PerseidApp {
                                 "No rules yet, so every host is considered in scope and nothing is blocked.",
                             )
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                         );
                     }
 
@@ -1103,13 +1103,13 @@ impl PerseidApp {
                         ui.label(
                             RichText::new("No explicit scope rules.")
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     } else {
                         let rules: Vec<String> = self.scope.iter().cloned().collect();
                         for rule in rules {
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new(&rule).monospace().color(theme::TEXT));
+                                ui.label(RichText::new(&rule).monospace().color(theme::text()));
                                 if ui.small_button("Remove").clicked() {
                                     self.scope.remove(&rule);
                                     dirty = true;
@@ -1129,30 +1129,30 @@ impl PerseidApp {
                         RichText::new("Captured hosts")
                             .size(13.5)
                             .strong()
-                            .color(theme::TEXT),
+                            .color(theme::text()),
                     );
                     ui.label(
                         RichText::new(
                             "Add a host from observed traffic. Matching also covers subdomains.",
                         )
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                     );
                     ui.add_space(4.0);
                     if captured_hosts.is_empty() {
                         ui.label(
                             RichText::new("No hosts captured yet.")
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     }
                     for (host, count) in &captured_hosts {
                         ui.horizontal(|ui| {
-                            ui.label(RichText::new(host).monospace().color(theme::TEXT));
+                            ui.label(RichText::new(host).monospace().color(theme::text()));
                             ui.label(
                                 RichText::new(format!("x{count}"))
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                             if !self.scope.is_empty()
                                 && site_map::host_in_scope(host, &self.scope)
@@ -1160,7 +1160,7 @@ impl PerseidApp {
                                 ui.label(
                                     RichText::new("in scope")
                                         .small()
-                                        .color(theme::GREEN),
+                                        .color(theme::green()),
                                 );
                             } else if ui.small_button("Add").clicked() {
                                 self.scope.insert(host.clone());
@@ -1179,7 +1179,7 @@ impl PerseidApp {
                          unnoticed.",
                     )
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
                 );
             });
         });
@@ -1213,7 +1213,7 @@ fn site_map_tree(
                 ui.label(
                     RichText::new("No items match the site map filter.")
                         .small()
-                        .color(theme::TEXT_MUTED),
+                        .color(theme::text_muted()),
                 );
                 return;
             }
@@ -1251,14 +1251,14 @@ fn tree_node_row(
     if ui.is_rect_visible(rect) {
         let painter = ui.painter();
         if selected {
-            painter.rect_filled(rect, egui::CornerRadius::same(2), theme::SELECTED);
+            painter.rect_filled(rect, egui::CornerRadius::same(2), theme::selected());
             painter.rect_filled(
                 Rect::from_min_size(rect.left_top(), egui::vec2(2.0, rect.height())),
                 egui::CornerRadius::ZERO,
-                theme::ACCENT,
+                theme::accent(),
             );
         } else if response.hovered() {
-            painter.rect_filled(rect, egui::CornerRadius::same(2), theme::ACCENT_WASH);
+            painter.rect_filled(rect, egui::CornerRadius::same(2), theme::accent_wash());
         }
 
         paint_tree_guides(
@@ -1273,22 +1273,22 @@ fn tree_node_row(
 
         let arrow_center = egui::pos2(rect.left() + indent + 6.0, rect.center().y);
         if has_children {
-            paint_chevron(painter, arrow_center, open, theme::TEXT_MUTED);
+            paint_chevron(painter, arrow_center, open, theme::text_muted());
         }
 
         let icon_center = egui::pos2(rect.left() + indent + 22.0, rect.center().y);
         match &node.id {
             SiteNodeId::Host { .. } => {
                 if node.scheme.eq_ignore_ascii_case("https") {
-                    paint_lock(painter, icon_center, theme::BLUE);
+                    paint_lock(painter, icon_center, theme::blue());
                 } else if node.scheme.eq_ignore_ascii_case("mixed") {
                     paint_mixed_scheme(painter, icon_center);
                 } else {
-                    paint_globe(painter, icon_center, theme::GRAY);
+                    paint_globe(painter, icon_center, theme::gray());
                 }
             }
             SiteNodeId::Directory { path, .. } if path == "/" => {
-                paint_gear_icon(painter, icon_center, theme::GRAY);
+                paint_gear_icon(painter, icon_center, theme::gray());
             }
             SiteNodeId::Directory { .. } => {
                 paint_folder(painter, icon_center);
@@ -1305,7 +1305,7 @@ fn tree_node_row(
                 Align2::LEFT_CENTER,
                 &node.label,
                 FontId::proportional(11.8),
-                theme::TEXT,
+                theme::text(),
             );
     }
 
@@ -1396,9 +1396,14 @@ fn plural(count: usize) -> &'static str {
 fn site_map_empty_contents(ui: &mut egui::Ui, state: &mut SiteMapUi, title: &str, body: &str) {
     ui.add_space(38.0);
     ui.vertical_centered(|ui| {
-        ui.label(RichText::new(title).size(14.0).strong().color(theme::TEXT));
+        ui.label(
+            RichText::new(title)
+                .size(14.0)
+                .strong()
+                .color(theme::text()),
+        );
         ui.add_space(3.0);
-        ui.label(RichText::new(body).color(theme::TEXT_MUTED));
+        ui.label(RichText::new(body).color(theme::text_muted()));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if !state.search.is_empty() && ui.button("Clear search").clicked() {
@@ -1493,7 +1498,8 @@ fn sort_header(
         label.push_str(if ascending { " ^" } else { " v" });
     }
     ui.add(
-        Label::new(RichText::new(label).strong().small().color(theme::TEXT)).sense(Sense::click()),
+        Label::new(RichText::new(label).strong().small().color(theme::text()))
+            .sense(Sense::click()),
     )
     .on_hover_cursor(egui::CursorIcon::PointingHand)
     .on_hover_text("Click to sort")
@@ -1519,21 +1525,21 @@ fn filter_bar(ui: &mut egui::Ui, width: f32, summary: &str) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 25.0), Sense::click());
     if ui.is_rect_visible(rect) {
         let fill = if response.hovered() {
-            theme::ACCENT_WASH
+            theme::accent_wash()
         } else {
-            theme::SURFACE_ALT
+            theme::surface_alt()
         };
         ui.painter().rect(
             rect,
             egui::CornerRadius::same(3),
             fill,
-            Stroke::new(1.0, theme::BORDER),
+            Stroke::new(1.0, theme::border()),
             egui::StrokeKind::Inside,
         );
         paint_funnel(
             ui.painter(),
             egui::pos2(rect.left() + 13.0, rect.center().y),
-            theme::TEXT_MUTED,
+            theme::text_muted(),
         );
         let clip = Rect::from_min_max(
             egui::pos2(rect.left() + 25.0, rect.top()),
@@ -1544,7 +1550,7 @@ fn filter_bar(ui: &mut egui::Ui, width: f32, summary: &str) -> egui::Response {
             Align2::LEFT_CENTER,
             format!("Site map filter: {summary}"),
             FontId::proportional(11.5),
-            theme::TEXT,
+            theme::text(),
         );
     }
     let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -1556,9 +1562,9 @@ fn icon_button(ui: &mut egui::Ui, icon: SiteMapIcon, active: bool) -> egui::Resp
     let (rect, response) = ui.allocate_exact_size(egui::vec2(26.0, 25.0), Sense::click());
     if ui.is_rect_visible(rect) {
         let fill = if active {
-            theme::ACCENT_SOFT
+            theme::accent_soft()
         } else if response.hovered() {
-            theme::ACCENT_WASH
+            theme::accent_wash()
         } else {
             Color32::TRANSPARENT
         };
@@ -1567,9 +1573,9 @@ fn icon_button(ui: &mut egui::Ui, icon: SiteMapIcon, active: bool) -> egui::Resp
                 .rect_filled(rect, egui::CornerRadius::same(3), fill);
         }
         let color = if active {
-            theme::ACCENT_DARK
+            theme::accent_strong()
         } else {
-            theme::TEXT_MUTED
+            theme::text_muted()
         };
         let center = rect.center();
         match icon {
@@ -1620,7 +1626,7 @@ fn icon_button(ui: &mut egui::Ui, icon: SiteMapIcon, active: bool) -> egui::Resp
 
 fn paint_search_icon(ui: &egui::Ui, rect: Rect) {
     let center = egui::pos2(rect.right() - 12.0, rect.center().y - 0.5);
-    let stroke = Stroke::new(1.2, theme::TEXT_MUTED);
+    let stroke = Stroke::new(1.2, theme::text_muted());
     ui.painter().circle_stroke(center, 3.5, stroke);
     ui.painter().line_segment(
         [center + egui::vec2(2.5, 2.5), center + egui::vec2(5.5, 5.5)],
@@ -1638,9 +1644,9 @@ fn paint_tree_guides(
     expanded: bool,
     child_guide_offset: f32,
 ) {
-    const GUIDE: Color32 = Color32::from_rgb(0xcf, 0xc6, 0xbb);
-    const GUIDE_DOT: Color32 = Color32::from_rgb(0xb3, 0xa9, 0x9d);
-    let stroke = Stroke::new(1.0, GUIDE);
+    let guide = theme::pair(0xcfc6bb, 0x585c67);
+    let guide_dot = theme::pair(0xb3a99d, 0x8a8d97);
+    let stroke = Stroke::new(1.0, guide);
     for (column, continues) in ancestors_continue
         .iter()
         .enumerate()
@@ -1675,7 +1681,7 @@ fn paint_tree_guides(
             ],
             stroke,
         );
-        painter.circle_filled(egui::pos2(x, rect.center().y), 1.5, GUIDE_DOT);
+        painter.circle_filled(egui::pos2(x, rect.center().y), 1.5, guide_dot);
     }
 
     if expanded {
@@ -1705,7 +1711,7 @@ fn paint_chevron(painter: &egui::Painter, center: egui::Pos2, open: bool, color:
 }
 
 fn paint_folder(painter: &egui::Painter, center: egui::Pos2) {
-    let stroke = Stroke::new(1.2, theme::GRAY);
+    let stroke = Stroke::new(1.2, theme::gray());
     let left = center.x - 6.0;
     let right = center.x + 6.0;
     let top = center.y - 4.0;
@@ -1725,11 +1731,11 @@ fn paint_folder(painter: &egui::Painter, center: egui::Pos2) {
 
 fn paint_file(painter: &egui::Painter, center: egui::Pos2) {
     let page = Rect::from_center_size(center, egui::vec2(9.0, 11.0));
-    let stroke = Stroke::new(1.0, theme::GRAY);
+    let stroke = Stroke::new(1.0, theme::gray());
     painter.rect(
         page,
         egui::CornerRadius::same(1),
-        theme::SURFACE,
+        theme::surface(),
         stroke,
         egui::StrokeKind::Inside,
     );
@@ -1746,7 +1752,7 @@ fn paint_file(painter: &egui::Painter, center: egui::Pos2) {
             egui::pos2(page.left() + 2.0, page.center().y + 1.0),
             egui::pos2(page.right() - 2.0, page.center().y + 1.0),
         ],
-        Stroke::new(0.8, theme::GRAY),
+        Stroke::new(0.8, theme::gray()),
     );
 }
 
@@ -1775,7 +1781,7 @@ fn paint_lock(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
         ],
         Stroke::new(1.2, color),
     ));
-    painter.circle_filled(center + egui::vec2(0.0, 2.0), 1.0, theme::SURFACE);
+    painter.circle_filled(center + egui::vec2(0.0, 2.0), 1.0, theme::surface());
 }
 
 fn paint_globe(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
@@ -1803,13 +1809,13 @@ fn paint_globe(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
 
 /// A host captured over both HTTP and HTTPS: a globe with a small lock badge.
 fn paint_mixed_scheme(painter: &egui::Painter, center: egui::Pos2) {
-    paint_globe(painter, center + egui::vec2(-3.5, 0.0), theme::GRAY);
+    paint_globe(painter, center + egui::vec2(-3.5, 0.0), theme::gray());
     let lock = center + egui::vec2(4.5, 3.0);
     let body = Rect::from_center_size(lock, egui::vec2(5.0, 4.0));
     painter.rect_stroke(
         body,
         egui::CornerRadius::same(1),
-        Stroke::new(1.0, theme::BLUE),
+        Stroke::new(1.0, theme::blue()),
         egui::StrokeKind::Inside,
     );
     painter.add(Shape::line(
@@ -1820,7 +1826,7 @@ fn paint_mixed_scheme(painter: &egui::Painter, center: egui::Pos2) {
             lock + egui::vec2(1.8, -3.0),
             lock + egui::vec2(1.8, -2.0),
         ],
-        Stroke::new(1.0, theme::BLUE),
+        Stroke::new(1.0, theme::blue()),
     ));
 }
 

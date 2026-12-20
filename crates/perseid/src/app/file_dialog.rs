@@ -299,7 +299,7 @@ impl FileDialog {
         }
         if let Some(error) = external_error.as_deref().or(self.error.as_deref()) {
             ui.add_space(6.0);
-            ui.label(RichText::new(error).small().color(theme::RED));
+            ui.label(RichText::new(error).small().color(theme::red()));
         }
 
         ui.add_space(10.0);
@@ -335,15 +335,15 @@ impl FileDialog {
         ui.horizontal(|ui| {
             ui.add_sized(
                 [LABEL_WIDTH, FIELD_HEIGHT],
-                egui::Label::new(RichText::new(self.mode.folder_label()).color(theme::TEXT)),
+                egui::Label::new(RichText::new(self.mode.folder_label()).color(theme::text())),
             );
 
             let spacing = ui.spacing().item_spacing.x;
             let toolbar_width = 7.0 * ICON_BUTTON + 8.0 * spacing + 6.0;
             let field_width = (ui.available_width() - toolbar_width).max(180.0);
             egui::Frame::NONE
-                .fill(Color32::WHITE)
-                .stroke(Stroke::new(1.0, theme::BORDER))
+                .fill(theme::editor())
+                .stroke(Stroke::new(1.0, theme::border()))
                 .corner_radius(CornerRadius::same(2))
                 .inner_margin(Margin::symmetric(6, 3))
                 .show(ui, |ui| {
@@ -351,7 +351,7 @@ impl FileDialog {
                     ui.horizontal(|ui| {
                         let (icon_rect, _) =
                             ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
-                        paint_folder(ui.painter(), icon_rect.shrink(1.0), theme::BLUE);
+                        paint_folder(ui.painter(), icon_rect.shrink(1.0), theme::blue());
                         let response = ui
                             .add(
                                 TextEdit::singleline(&mut self.directory_input)
@@ -439,7 +439,7 @@ impl FileDialog {
         ui.horizontal(|ui| {
             ui.add_sized(
                 [LABEL_WIDTH, FIELD_HEIGHT],
-                egui::Label::new(RichText::new("New folder:").color(theme::TEXT)),
+                egui::Label::new(RichText::new("New folder:").color(theme::text())),
             );
             let width = (ui.available_width() - 184.0).max(160.0);
             let response = ui.add_sized(
@@ -468,7 +468,7 @@ impl FileDialog {
         ui.horizontal(|ui| {
             ui.add_sized(
                 [LABEL_WIDTH, FIELD_HEIGHT],
-                egui::Label::new(RichText::new("File Name:").color(theme::TEXT)),
+                egui::Label::new(RichText::new("File Name:").color(theme::text())),
             );
             let width = ui.available_width();
             let response = ui
@@ -501,7 +501,7 @@ impl FileDialog {
         ui.horizontal(|ui| {
             ui.add_sized(
                 [LABEL_WIDTH, FIELD_HEIGHT],
-                egui::Label::new(RichText::new("Files of Type:").color(theme::TEXT)),
+                egui::Label::new(RichText::new("Files of Type:").color(theme::text())),
             );
             let width = ui.available_width();
             let file_type = if self.all_files {
@@ -523,8 +523,8 @@ impl FileDialog {
         let mut choose_file = None;
         let mut submit_file = false;
         egui::Frame::NONE
-            .fill(Color32::WHITE)
-            .stroke(Stroke::new(1.0, theme::BORDER))
+            .fill(theme::editor())
+            .stroke(Stroke::new(1.0, theme::border()))
             .corner_radius(CornerRadius::same(2))
             .inner_margin(Margin::same(3))
             .show(ui, |ui| {
@@ -542,7 +542,7 @@ impl FileDialog {
                                 } else {
                                     "No project files in this folder."
                                 })
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                             );
                             return;
                         }
@@ -602,8 +602,8 @@ impl FileDialog {
 
 pub(super) fn modal_frame() -> egui::Frame {
     egui::Frame::NONE
-        .fill(theme::SURFACE)
-        .stroke(Stroke::new(1.0, theme::BORDER))
+        .fill(theme::surface())
+        .stroke(Stroke::new(1.0, theme::border()))
         .corner_radius(CornerRadius::same(6))
         .shadow(egui::epaint::Shadow {
             offset: [0, 8],
@@ -633,7 +633,12 @@ pub(super) fn title_bar(
                 ui.add_space(22.0);
             }
             ui.add_space(4.0);
-            ui.label(RichText::new(title).size(15.0).strong().color(theme::TEXT));
+            ui.label(
+                RichText::new(title)
+                    .size(15.0)
+                    .strong()
+                    .color(theme::text()),
+            );
             egui::Sides::new().height(TITLE_HEIGHT).show(
                 ui,
                 |_ui| {},
@@ -652,7 +657,7 @@ pub(super) fn title_bar(
             egui::pos2(rect.left(), rect.bottom() - 0.5),
             egui::pos2(rect.right(), rect.bottom() - 0.5),
         ],
-        Stroke::new(1.0, theme::BORDER),
+        Stroke::new(1.0, theme::border()),
     );
     close
 }
@@ -662,20 +667,20 @@ fn close_button(ui: &mut egui::Ui) -> Response {
     if ui.is_rect_visible(rect) {
         if response.hovered() {
             ui.painter()
-                .rect_filled(rect, CornerRadius::same(3), theme::ACCENT_WASH);
+                .rect_filled(rect, CornerRadius::same(3), theme::accent_wash());
         }
         if response.has_focus() {
             ui.painter().rect_stroke(
                 rect.shrink(1.0),
                 CornerRadius::same(3),
-                Stroke::new(1.0, theme::ACCENT_DARK),
+                Stroke::new(1.0, theme::accent_strong()),
                 egui::StrokeKind::Inside,
             );
         }
         let color = if response.hovered() {
-            theme::TEXT
+            theme::text()
         } else {
-            theme::TEXT_MUTED
+            theme::text_muted()
         };
         let center = rect.center();
         let arm = 5.0;
@@ -701,9 +706,9 @@ fn icon_button(ui: &mut egui::Ui, icon: DialogIcon, selected: bool, tooltip: &st
     if ui.is_rect_visible(rect) {
         let enabled = ui.is_enabled();
         let fill = if selected {
-            Some(theme::ACCENT_SOFT)
+            Some(theme::accent_soft())
         } else if response.hovered() {
-            Some(theme::ACCENT_WASH)
+            Some(theme::accent_wash())
         } else {
             None
         };
@@ -714,16 +719,16 @@ fn icon_button(ui: &mut egui::Ui, icon: DialogIcon, selected: bool, tooltip: &st
             ui.painter().rect_stroke(
                 rect.shrink(1.0),
                 CornerRadius::same(3),
-                Stroke::new(1.0, theme::ACCENT_DARK),
+                Stroke::new(1.0, theme::accent_strong()),
                 egui::StrokeKind::Inside,
             );
         }
         let color = if !enabled {
-            theme::BORDER
+            theme::border()
         } else if selected {
-            theme::ACCENT_DARK
+            theme::accent_strong()
         } else {
-            theme::TEXT_MUTED
+            theme::text_muted()
         };
         paint_dialog_icon(ui.painter(), rect.shrink(7.5), icon, color);
     }
@@ -741,26 +746,26 @@ fn file_row(ui: &mut egui::Ui, entry: &FileEntry, selected: bool) -> Response {
     if ui.is_rect_visible(rect) {
         if selected {
             ui.painter()
-                .rect_filled(rect, CornerRadius::same(2), theme::SELECTED);
+                .rect_filled(rect, CornerRadius::same(2), theme::selected());
         } else if response.hovered() {
             ui.painter()
-                .rect_filled(rect, CornerRadius::same(2), theme::ACCENT_WASH);
+                .rect_filled(rect, CornerRadius::same(2), theme::accent_wash());
         }
         let icon_rect = egui::Rect::from_center_size(
             egui::pos2(rect.left() + 18.0, rect.center().y),
             Vec2::splat(16.0),
         );
         if entry.is_dir {
-            paint_folder(ui.painter(), icon_rect, theme::BLUE);
+            paint_folder(ui.painter(), icon_rect, theme::blue());
         } else {
-            paint_file(ui.painter(), icon_rect, theme::TEXT_MUTED);
+            paint_file(ui.painter(), icon_rect, theme::text_muted());
         }
         ui.painter().text(
             egui::pos2(rect.left() + 34.0, rect.center().y),
             Align2::LEFT_CENTER,
             entry_label(entry),
             egui::FontId::proportional(12.5),
-            theme::TEXT,
+            theme::text(),
         );
     }
     let label = entry_label(entry);
@@ -776,25 +781,28 @@ fn grid_entry(ui: &mut egui::Ui, entry: &FileEntry, selected: bool) -> Response 
     if ui.is_rect_visible(rect) {
         if selected {
             ui.painter()
-                .rect_filled(rect.shrink(1.0), CornerRadius::same(4), theme::SELECTED);
+                .rect_filled(rect.shrink(1.0), CornerRadius::same(4), theme::selected());
         } else if response.hovered() {
-            ui.painter()
-                .rect_filled(rect.shrink(1.0), CornerRadius::same(4), theme::ACCENT_WASH);
+            ui.painter().rect_filled(
+                rect.shrink(1.0),
+                CornerRadius::same(4),
+                theme::accent_wash(),
+            );
         }
         let icon_rect = egui::Rect::from_center_size(
             egui::pos2(rect.center().x, rect.top() + 26.0),
             Vec2::new(30.0, 26.0),
         );
         if entry.is_dir {
-            paint_folder(ui.painter(), icon_rect, theme::BLUE);
+            paint_folder(ui.painter(), icon_rect, theme::blue());
         } else {
-            paint_file(ui.painter(), icon_rect, theme::TEXT_MUTED);
+            paint_file(ui.painter(), icon_rect, theme::text_muted());
         }
 
         let galley = ui.painter().layout(
             entry_label(entry),
             egui::FontId::proportional(11.5),
-            theme::TEXT,
+            theme::text(),
             rect.width() - 12.0,
         );
         let text_rect = egui::Rect::from_min_max(
@@ -803,7 +811,7 @@ fn grid_entry(ui: &mut egui::Ui, entry: &FileEntry, selected: bool) -> Response 
         );
         ui.painter()
             .with_clip_rect(text_rect.intersect(ui.clip_rect()))
-            .galley(text_rect.min, galley, theme::TEXT);
+            .galley(text_rect.min, galley, theme::text());
     }
     let label = entry_label(entry);
     response.widget_info(|| {

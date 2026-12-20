@@ -37,7 +37,7 @@ impl PerseidApp {
                         ui.label(
                             RichText::new(format!("{} rules", self.match_replace.len()))
                                 .strong()
-                                .color(theme::TEXT),
+                                .color(theme::text()),
                         );
                         ui.with_layout(
                             egui::Layout::right_to_left(egui::Align::Center),
@@ -59,7 +59,7 @@ impl PerseidApp {
                     );
                     if let Some(error) = &self.rules_error {
                         ui.add_space(4.0);
-                        ui.label(RichText::new(error).small().color(theme::RED));
+                        ui.label(RichText::new(error).small().color(theme::red()));
                     }
                 });
 
@@ -155,7 +155,7 @@ impl PerseidApp {
 
                             ui.add_space(4.0);
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new("Match").color(theme::TEXT_MUTED));
+                                ui.label(RichText::new("Match").color(theme::text_muted()));
                                 if ui
                                     .add(
                                         TextEdit::singleline(&mut rule.pattern)
@@ -171,7 +171,7 @@ impl PerseidApp {
                                     dirty = true;
                                 }
                                 ui.label(
-                                    RichText::new("Replace with").color(theme::TEXT_MUTED),
+                                    RichText::new("Replace with").color(theme::text_muted()),
                                 );
                                 if ui
                                     .add(
@@ -196,7 +196,7 @@ impl PerseidApp {
                          affect traffic.",
                     )
                     .small()
-                    .color(theme::TEXT_MUTED),
+                    .color(theme::text_muted()),
                 );
             });
         });

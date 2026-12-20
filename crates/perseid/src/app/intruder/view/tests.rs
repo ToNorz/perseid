@@ -21,7 +21,7 @@ fn request_layout_preserves_every_byte_and_marks_positions() {
     assert!(
         job.sections
             .iter()
-            .any(|section| section.format.background == theme::SELECTED),
+            .any(|section| section.format.background == theme::selected()),
         "the payload position should receive a background highlight"
     );
 }

@@ -422,7 +422,7 @@ impl PerseidApp {
             });
         }
         if let Some(error) = error {
-            ui.colored_label(theme::RED, error);
+            ui.colored_label(theme::red(), error);
             if ui.button("Retry history read").clicked() {
                 if websocket {
                     self.ws_table.invalidate();

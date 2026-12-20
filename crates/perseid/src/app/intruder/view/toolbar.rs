@@ -1,6 +1,6 @@
 //! The attack toolbar: attack type, target, concurrency, and start/stop.
 
-use egui::{Color32, RichText, Stroke, TextEdit};
+use egui::{RichText, Stroke, TextEdit};
 
 use crate::proxy::{AttackType, MAX_INTRUDER_CONCURRENCY, update_host_header};
 use crate::theme;
@@ -17,13 +17,13 @@ impl PerseidApp {
         egui::Panel::top(INTRUDER_TOOLBAR_ID)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE_ALT)
+                    .fill(theme::surface_alt())
                     .inner_margin(egui::Margin::symmetric(10, 4)),
             )
             .show(ui, |ui| {
                 let state = &mut self.intruder;
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Attack").small().color(theme::TEXT_MUTED));
+                    ui.label(RichText::new("Attack").small().color(theme::text_muted()));
                     egui::ComboBox::from_id_salt("perseid.intruder.attack")
                         .width(168.0)
                         .selected_text(state.attack.label())
@@ -37,10 +37,10 @@ impl PerseidApp {
                     ui.add_space(4.0);
                     if state.running {
                         let button = egui::Button::new(
-                            RichText::new("Stop attack").strong().color(theme::RED),
+                            RichText::new("Stop attack").strong().color(theme::red()),
                         )
-                        .fill(theme::SURFACE)
-                        .stroke(Stroke::new(1.0, theme::BORDER))
+                        .fill(theme::surface())
+                        .stroke(Stroke::new(1.0, theme::border()))
                         .min_size(egui::vec2(86.0, 24.0));
                         if ui
                             .add_enabled(!state.stopping, button)
@@ -57,10 +57,12 @@ impl PerseidApp {
                         }
                     } else {
                         let button = egui::Button::new(
-                            RichText::new("Start attack").strong().color(Color32::WHITE),
+                            RichText::new("Start attack")
+                                .strong()
+                                .color(theme::on_accent()),
                         )
-                        .fill(theme::ACCENT_DARK)
-                        .stroke(Stroke::new(1.0, theme::ACCENT_DARK))
+                        .fill(theme::accent_strong())
+                        .stroke(Stroke::new(1.0, theme::accent_strong()))
                         .min_size(egui::vec2(94.0, 24.0));
                         if ui
                             .add(button)
@@ -74,7 +76,7 @@ impl PerseidApp {
                     }
 
                     ui.separator();
-                    ui.label(RichText::new("Target").small().color(theme::TEXT_MUTED));
+                    ui.label(RichText::new("Target").small().color(theme::text_muted()));
                     egui::ComboBox::from_id_salt("perseid.intruder.scheme")
                         .width(70.0)
                         .selected_text(&state.scheme)
@@ -110,7 +112,7 @@ impl PerseidApp {
                     ui.label(
                         RichText::new("Concurrency")
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     );
                     ui.add(
                         egui::DragValue::new(&mut state.concurrency)
@@ -127,7 +129,7 @@ impl PerseidApp {
                         ui.label(
                             RichText::new(format!("{} / {}", state.received, state.total))
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     }
                 });

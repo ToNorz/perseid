@@ -526,7 +526,7 @@ impl PerseidApp {
             if stored.error.is_some() {
                 self.site_map_ui.stored = stored;
                 ui.colored_label(
-                    theme::RED,
+                    theme::red(),
                     self.site_map_ui.stored.error.as_deref().unwrap(),
                 );
                 if ui.button("Retry site map").clicked() {
@@ -637,7 +637,7 @@ impl PerseidApp {
             .min_size(210.0)
             .frame(
                 egui::Frame::NONE
-                    .fill(theme::SURFACE)
+                    .fill(theme::surface())
                     .inner_margin(egui::Margin::same(4)),
             )
             .show(ui, |ui| {
@@ -710,7 +710,7 @@ impl PerseidApp {
         let error = stored.error.clone();
         self.site_map_ui.stored = stored;
         egui::CentralPanel::default()
-            .frame(egui::Frame::NONE.fill(theme::SURFACE))
+            .frame(egui::Frame::NONE.fill(theme::surface()))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.set_min_height(20.0);
@@ -720,7 +720,7 @@ impl PerseidApp {
                     }
                 });
                 if let Some(error) = error {
-                    ui.colored_label(theme::RED, error);
+                    ui.colored_label(theme::red(), error);
                     if ui.button("Retry site map").clicked() {
                         self.site_map_ui.stored = StoredMap::default();
                     }
@@ -736,7 +736,7 @@ impl PerseidApp {
                         });
                 }
                 egui::CentralPanel::default()
-                    .frame(egui::Frame::NONE.fill(theme::SURFACE))
+                    .frame(egui::Frame::NONE.fill(theme::surface()))
                     .show(ui, |ui| {
                         if let Some(action) = self.site_map_contents(ui, &map, &[], node_changed) {
                             self.apply_site_map_row_action(action);
@@ -826,21 +826,23 @@ fn stored_tree_row(
     );
     let painter = ui.painter();
     if selected {
-        painter.rect_filled(rect, egui::CornerRadius::same(2), theme::SELECTED);
+        painter.rect_filled(rect, egui::CornerRadius::same(2), theme::selected());
     } else if response.hovered() {
-        painter.rect_filled(rect, egui::CornerRadius::same(2), theme::ACCENT_WASH);
+        painter.rect_filled(rect, egui::CornerRadius::same(2), theme::accent_wash());
     }
     let arrow = egui::pos2(rect.left() + indent + 6.0, rect.center().y);
     if node.branch {
-        paint_chevron(painter, arrow, open, theme::TEXT_MUTED);
+        paint_chevron(painter, arrow, open, theme::text_muted());
     }
     let icon = arrow + egui::vec2(16.0, 0.0);
     match &node.id {
-        SiteNodeId::Host { .. } if node.scheme == "https" => paint_lock(painter, icon, theme::BLUE),
+        SiteNodeId::Host { .. } if node.scheme == "https" => {
+            paint_lock(painter, icon, theme::blue())
+        }
         SiteNodeId::Host { .. } if node.scheme == "mixed" => paint_mixed_scheme(painter, icon),
-        SiteNodeId::Host { .. } => paint_globe(painter, icon, theme::GRAY),
+        SiteNodeId::Host { .. } => paint_globe(painter, icon, theme::gray()),
         SiteNodeId::Directory { path, .. } if path == "/" => {
-            paint_gear_icon(painter, icon, theme::GRAY)
+            paint_gear_icon(painter, icon, theme::gray())
         }
         SiteNodeId::Directory { .. } => paint_folder(painter, icon),
         SiteNodeId::Endpoint { .. } => paint_file(painter, icon),
@@ -850,7 +852,7 @@ fn stored_tree_row(
         egui::Align2::LEFT_CENTER,
         &node.label,
         egui::FontId::proportional(11.8),
-        theme::TEXT,
+        theme::text(),
     );
     response.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::Button, true, selected, &node.label)

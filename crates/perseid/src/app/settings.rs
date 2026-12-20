@@ -1,4 +1,4 @@
-//! Small, session-only settings window.
+//! Application appearance, project settings, and session-only cookie controls.
 use super::*;
 
 #[derive(Default)]
@@ -26,45 +26,77 @@ impl PerseidApp {
     pub(super) fn settings_window(&mut self, ctx: &egui::Context) {
         let mut open = self.settings.open;
         if open {
-            egui::Window::new("Settings").open(&mut open).default_width(640.0).resizable(true).show(ctx, |ui| {
-            ui.heading("Project");
-            ui.label("All captures are kept unless you delete them or enable automatic deletion.");
-            if let Some(status) = self.project.status() {
-                let limits = status.retention;
-                if limits.max_records > 0 || limits.max_body_bytes > 0 {
-                    ui.colored_label(theme::AMBER, "Automatic deletion is enabled for this project.");
-                }
-            }
-            if ui.button("Automatic deletion…").clicked() { self.open_project_storage(); }
-            ui.separator();
-            ui.heading("Sessions");
-            ui.separator();
-            ui.add_space(8.0);
-            ui.strong("Session handling");
-            ui.label("Use stored cookies when sending requests from replay tools.");
-            let Ok(mut jar) = self.cookie_jar.lock() else { ui.label("Cookie jar unavailable"); return; };
-            ui.checkbox(&mut jar.apply, "Apply jar cookies to Repeater and Intruder");
-            ui.small("Repeater replaces matching names. Intruder preserves template cookies and payloads.")
-                .on_hover_text("Request editors show the original request, not changes made at send time. Parallel requests can race when cookies rotate.");
-            ui.add_space(12.0);
-            ui.separator();
-            ui.add_space(8.0);
-            ui.heading("Cookie jar");
-            ui.label("Choose which traffic updates the cookie jar.");
-            ui.horizontal(|ui| {
-                ui.checkbox(&mut jar.update_proxy, "Proxy").on_hover_text("Observe requests and responses, even when history capture is paused.");
-                ui.checkbox(&mut jar.update, "Repeater and Intruder").on_hover_text("Observe replay responses.");
-            });
-            ui.add_space(8.0);
-            if ui.button("Open cookie jar").clicked() { self.settings.jar_open = true; }
-            ui.add_space(12.0);
-            ui.separator();
-            ui.small("Session-only storage · Isolated per project · Never saved with projects")
-                .on_hover_text("Existing captured requests may still contain cookies. Only proxied browser traffic is observed; HTTPS requires TLS interception.");
-        });
+            egui::Window::new("Settings")
+                .open(&mut open)
+                .default_size([640.0, 540.0])
+                .resizable(true)
+                .show(ctx, |ui| {
+                    egui::ScrollArea::vertical().show(ui, |ui| self.settings_content(ui));
+                });
         }
         self.settings.open = open;
         self.cookie_jar_window(ctx);
+    }
+
+    fn settings_content(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Appearance");
+        ui.horizontal(|ui| {
+            let previous = self.appearance;
+            ui.radio_value(&mut self.appearance, theme::Appearance::Light, "Light");
+            ui.radio_value(&mut self.appearance, theme::Appearance::Dark, "Dark");
+            if self.appearance != previous {
+                self.appearance.apply(ui.ctx());
+            }
+        });
+        ui.small("Applies to all projects on this device.");
+        ui.separator();
+        ui.heading("Project");
+        ui.label("All captures are kept unless you delete them or enable automatic deletion.");
+        if let Some(status) = self.project.status() {
+            let limits = status.retention;
+            if limits.max_records > 0 || limits.max_body_bytes > 0 {
+                ui.colored_label(
+                    theme::amber(),
+                    "Automatic deletion is enabled for this project.",
+                );
+            }
+        }
+        if ui.button("Automatic deletion…").clicked() {
+            self.open_project_storage();
+        }
+        ui.separator();
+        ui.heading("Sessions");
+        ui.separator();
+        ui.add_space(8.0);
+        ui.strong("Session handling");
+        ui.label("Use stored cookies when sending requests from replay tools.");
+        let Ok(mut jar) = self.cookie_jar.lock() else {
+            ui.label("Cookie jar unavailable");
+            return;
+        };
+        ui.checkbox(&mut jar.apply, "Apply jar cookies to Repeater and Intruder");
+        ui.small("Repeater replaces matching names. Intruder preserves template cookies and payloads.")
+                .on_hover_text("Request editors show the original request, not changes made at send time. Parallel requests can race when cookies rotate.");
+        ui.add_space(12.0);
+        ui.separator();
+        ui.add_space(8.0);
+        ui.heading("Cookie jar");
+        ui.label("Choose which traffic updates the cookie jar.");
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut jar.update_proxy, "Proxy").on_hover_text(
+                "Observe requests and responses, even when history capture is paused.",
+            );
+            ui.checkbox(&mut jar.update, "Repeater and Intruder")
+                .on_hover_text("Observe replay responses.");
+        });
+        ui.add_space(8.0);
+        if ui.button("Open cookie jar").clicked() {
+            self.settings.jar_open = true;
+        }
+        ui.add_space(12.0);
+        ui.separator();
+        ui.small("Cookie jar · Session-only storage · Isolated per project · Never saved with projects")
+                .on_hover_text("Existing captured requests may still contain cookies. Only proxied browser traffic is observed; HTTPS requires TLS interception.");
     }
 
     fn cookie_jar_window(&mut self, ctx: &egui::Context) {
@@ -221,7 +253,7 @@ impl PerseidApp {
                     );
                     ui.small("Include attributes such as Path, Domain, Secure and HttpOnly.");
                     if let Some(error) = &self.settings.error {
-                        ui.colored_label(theme::RED, error);
+                        ui.colored_label(theme::red(), error);
                     }
                     if ui.button("Save cookie").clicked()
                         && let Ok(mut jar) = self.cookie_jar.lock()

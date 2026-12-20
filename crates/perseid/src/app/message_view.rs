@@ -31,14 +31,14 @@ pub(super) fn message_toolbar(
             MessagePane::Request => "Request",
             MessagePane::Response => "Response",
         };
-        ui.label(RichText::new(title).strong().color(theme::TEXT));
+        ui.label(RichText::new(title).strong().color(theme::text()));
         if let Some(item) = item {
             match pane {
                 MessagePane::Request => {
                     ui.label(
                         RichText::new(&item.request.method)
                             .small()
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::text_muted()),
                     );
                 }
                 MessagePane::Response => {
@@ -52,7 +52,7 @@ pub(super) fn message_toolbar(
                         ui.label(
                             RichText::new(format!("#{}", item.number))
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     }
                     MessagePane::Response => {
@@ -60,13 +60,13 @@ pub(super) fn message_toolbar(
                             ui.label(
                                 RichText::new(view::format_duration(duration))
                                     .small()
-                                    .color(theme::TEXT_MUTED),
+                                    .color(theme::text_muted()),
                             );
                         }
                         ui.label(
                             RichText::new(view::human_bytes(item.transferred()))
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                         );
                     }
                 },
@@ -274,8 +274,8 @@ fn message_frame(
     let mut hex_bytes = None;
     let mut changed = false;
     let frame = egui::Frame::NONE
-        .fill(Color32::WHITE)
-        .stroke(Stroke::new(1.0, theme::BORDER))
+        .fill(theme::editor())
+        .stroke(Stroke::new(1.0, theme::border()))
         .corner_radius(4.0)
         .inner_margin(egui::Margin::same(5))
         .show(ui, |ui| {
@@ -423,7 +423,7 @@ fn message_numbered(
     let digits = line_count.max(1).to_string().len();
     let number_width = ui.fonts_mut(|fonts| {
         fonts
-            .layout_no_wrap("0".repeat(digits), font.clone(), theme::GRAY)
+            .layout_no_wrap("0".repeat(digits), font.clone(), theme::gray())
             .size()
             .x
     });
@@ -626,7 +626,7 @@ pub(super) fn paint_invisibles(
                     Align2::LEFT_TOP,
                     marker,
                     font.clone(),
-                    theme::GRAY,
+                    theme::gray(),
                 );
             }
         }
@@ -641,7 +641,7 @@ pub(super) fn paint_invisibles(
                 Align2::LEFT_TOP,
                 "\\n",
                 font.clone(),
-                theme::GRAY,
+                theme::gray(),
             );
         }
     }
@@ -689,7 +689,7 @@ fn paint_line_numbers(ui: &egui::Ui, galley: &egui::Galley, galley_pos: egui::Po
                 Align2::RIGHT_TOP,
                 number.to_string(),
                 font.clone(),
-                theme::GRAY,
+                theme::gray(),
             );
         }
         number += 1;
@@ -825,7 +825,7 @@ fn message_hex_searched(
     let row_height = ui.fonts_mut(|fonts| fonts.row_height(&font));
     let char_width = ui.fonts_mut(|fonts| {
         fonts
-            .layout_no_wrap("0".into(), font.clone(), theme::TEXT)
+            .layout_no_wrap("0".into(), font.clone(), theme::text())
             .size()
             .x
     });
@@ -886,7 +886,7 @@ fn message_hex_searched(
                 let mut job = egui::text::LayoutJob::simple(
                     line.to_owned(),
                     font.clone(),
-                    theme::TEXT,
+                    theme::text(),
                     f32::INFINITY,
                 );
                 if let Some(&offset) = line_offsets.get(index) {
@@ -897,13 +897,13 @@ fn message_hex_searched(
                         .take_while(|range| range.start < end)
                         .map(|range| range.start.max(offset) - offset..range.end.min(end) - offset)
                         .collect();
-                    highlight::paint_matches(&mut job, &ranges, theme::SEARCH_MATCH);
+                    highlight::paint_matches(&mut job, &ranges, theme::search_match());
                     if let Some(active) = search
                         .active_range()
                         .filter(|range| range.start < end && range.end > offset)
                     {
                         let range = active.start.max(offset) - offset..active.end.min(end) - offset;
-                        highlight::paint_matches(&mut job, &[range], theme::SEARCH_ACTIVE);
+                        highlight::paint_matches(&mut job, &[range], theme::search_active());
                     }
                 }
                 fonts.layout_job(job)
@@ -974,7 +974,7 @@ fn message_hex_searched(
                         }
                     }
                 }
-                ui.painter().galley(rect.min, galley, theme::TEXT);
+                ui.painter().galley(rect.min, galley, theme::text());
             }
         }
         if selection.dragging
@@ -1462,7 +1462,7 @@ mod tests {
                 .job
                 .sections
                 .iter()
-                .any(|section| section.format.background == theme::SEARCH_ACTIVE),
+                .any(|section| section.format.background == theme::search_active()),
             _ => false,
         });
         output.drop_without_applying_deltas();
@@ -1828,7 +1828,7 @@ mod tests {
             run(vec![]).drop_without_applying_deltas();
             let width = ctx.fonts_mut(|fonts| {
                 fonts
-                    .layout_no_wrap("0".into(), message_font(), theme::TEXT)
+                    .layout_no_wrap("0".into(), message_font(), theme::text())
                     .size()
                     .x
             });
@@ -1891,7 +1891,7 @@ mod tests {
             let font = message_font();
             (
                 fonts
-                    .layout_no_wrap("0".into(), font.clone(), theme::TEXT)
+                    .layout_no_wrap("0".into(), font.clone(), theme::text())
                     .size()
                     .x,
                 fonts.row_height(&font),
@@ -1970,7 +1970,7 @@ mod tests {
         run(first, vec![]);
         let width = ctx.fonts_mut(|fonts| {
             fonts
-                .layout_no_wrap("0".into(), message_font(), theme::TEXT)
+                .layout_no_wrap("0".into(), message_font(), theme::text())
                 .size()
                 .x
         });
@@ -2015,7 +2015,7 @@ mod tests {
         run(vec![]).drop_without_applying_deltas();
         let width = ctx.fonts_mut(|fonts| {
             fonts
-                .layout_no_wrap("0".into(), message_font(), theme::TEXT)
+                .layout_no_wrap("0".into(), message_font(), theme::text())
                 .size()
                 .x
         });

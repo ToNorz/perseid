@@ -32,7 +32,7 @@
 | [Session / auth automation](#session--auth-automation) | 🟡 | ✅ Rules / macros | ✅ | ✅ | 🧩 / workflows |
 | [Evidence export and reports](#evidence-export-and-reports) | 🟡 | 🟡 No scan reports | ✅ | 🧩 | 🟡 JSON / CSV; external reports |
 | [Browser integration](#browser-integration) | ↔ External browser | ✅ Bundled | ✅ Bundled | ✅ Launch external | ✅ Browser setup |
-| [Extensions](#extensions) | ↔ No BApps | ✅ BApps¹ | ✅ BApps | ✅ ZAP add-ons | ✅ Caido plugins |
+| [Extensions](#extensions) | 🟡 Local text tools | ✅ BApps¹ | ✅ BApps | ✅ ZAP add-ons | ✅ Caido plugins |
 
 ✅ means a usable workflow, **not every competitor option**. Detail tables cover Perseid gaps and qualified comparisons. Competitor availability is documentation-based, not hands-on validation; 🧩 does not imply equivalent scope or quality. Caido includes its plugin ecosystem; Basic has project/workflow/plugin limits. ¹ Some BApps require Pro.
 
@@ -157,7 +157,7 @@
 
 | Workflow | Perseid | Burp Community | Burp Pro | OWASP ZAP | Caido |
 | --- | --- | --- | --- | --- | --- |
-| Native ecosystem | 🛠 Possible after core parity | ✅ BApps / API | ✅ BApps / API | ✅ Add-ons / scripts | ✅ Plugins / workflows |
+| Native ecosystem | 🟡 [Offline catalog and custom JSON tools](workbench.md#extensions) | ✅ BApps / API | ✅ BApps / API | ✅ Add-ons / scripts | ✅ Plugins / workflows |
 | Burp BApp compatibility | ↔ Non-goal | ✅ Edition-dependent | ✅ | ❌ Own ecosystem | ❌ Own ecosystem |
 
 ## Parity accounting

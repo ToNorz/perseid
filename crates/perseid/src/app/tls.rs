@@ -46,9 +46,9 @@ impl PerseidApp {
                                 ui.label(
                                     RichText::new("Certificate authority")
                                         .strong()
-                                        .color(theme::TEXT),
+                                        .color(theme::text()),
                                 );
-                                ui.label(RichText::new("ready").strong().color(theme::GREEN));
+                                ui.label(RichText::new("ready").strong().color(theme::green()));
                             });
                             ui.label(
                                 RichText::new(
@@ -56,25 +56,25 @@ impl PerseidApp {
                                      installation.",
                                 )
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                             );
                             ui.add_space(4.0);
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new("Certificate").color(theme::TEXT_MUTED));
+                                ui.label(RichText::new("Certificate").color(theme::text_muted()));
                                 ui.label(
                                     RichText::new(cert_path.display().to_string())
                                         .monospace()
                                         .small()
-                                        .color(theme::TEXT),
+                                        .color(theme::text()),
                                 );
                             });
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new("Private key").color(theme::TEXT_MUTED));
+                                ui.label(RichText::new("Private key").color(theme::text_muted()));
                                 ui.label(
                                     RichText::new(format!("{} (owner-only)", key_path.display()))
                                         .monospace()
                                         .small()
-                                        .color(theme::TEXT_MUTED),
+                                        .color(theme::text_muted()),
                                 );
                             });
                             ui.add_space(6.0);
@@ -109,9 +109,11 @@ impl PerseidApp {
                                 ui.label(
                                     RichText::new("Certificate authority")
                                         .strong()
-                                        .color(theme::TEXT),
+                                        .color(theme::text()),
                                 );
-                                ui.label(RichText::new("unavailable").strong().color(theme::AMBER));
+                                ui.label(
+                                    RichText::new("unavailable").strong().color(theme::amber()),
+                                );
                             });
                             ui.label(
                                 "Perseid normally creates the CA automatically at launch. It \
@@ -122,7 +124,7 @@ impl PerseidApp {
                                 RichText::new(self.ca_dir.display().to_string())
                                     .monospace()
                                     .small()
-                                    .color(theme::TEXT),
+                                    .color(theme::text()),
                             );
                             ui.add_space(6.0);
                             if ui.button("Retry creating certificate authority").clicked() {
@@ -132,7 +134,7 @@ impl PerseidApp {
 
                         if let Some(error) = &self.tls_ca_error {
                             ui.add_space(6.0);
-                            ui.label(RichText::new(error).color(theme::RED));
+                            ui.label(RichText::new(error).color(theme::red()));
                         }
 
                         ui.add_space(12.0);
@@ -152,7 +154,7 @@ impl PerseidApp {
                                      existing tunnels keep the mode they started with.",
                                 )
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                             );
                         } else {
                             ui.label(
@@ -160,7 +162,7 @@ impl PerseidApp {
                                     "HTTPS stays in CONNECT passthrough until a CA is available.",
                                 )
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                             );
                         }
 
@@ -168,7 +170,7 @@ impl PerseidApp {
                         ui.label(
                             RichText::new("Pass-through hosts")
                                 .strong()
-                                .color(theme::TEXT),
+                                .color(theme::text()),
                         );
                         ui.label(
                             "Tunnels to these hosts are never decrypted. Matching covers \
@@ -202,13 +204,13 @@ impl PerseidApp {
                                     "Every CONNECT target is intercepted while decryption is on.",
                                 )
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                             );
                         } else {
                             let hosts: Vec<String> = self.tls_passthrough.clone();
                             for host in hosts {
                                 ui.horizontal(|ui| {
-                                    ui.label(RichText::new(&host).monospace().color(theme::TEXT));
+                                    ui.label(RichText::new(&host).monospace().color(theme::text()));
                                     if ui.small_button("Remove").clicked() {
                                         self.tls_passthrough.retain(|existing| existing != &host);
                                         settings_dirty = true;
@@ -228,7 +230,7 @@ impl PerseidApp {
                             RichText::new("Install the certificate")
                                 .size(13.5)
                                 .strong()
-                                .color(theme::TEXT),
+                                .color(theme::text()),
                         );
                         if let Some(url) = &portal_url {
                             ui.label(
@@ -245,7 +247,7 @@ impl PerseidApp {
                                     RichText::new(url)
                                         .monospace()
                                         .small()
-                                        .color(theme::ACCENT_DARK),
+                                        .color(theme::accent_strong()),
                                     url,
                                 );
                             });
@@ -255,7 +257,7 @@ impl PerseidApp {
                                     "You can also visit http://perseid/ through the proxy.",
                                 )
                                 .small()
-                                .color(theme::TEXT_MUTED),
+                                .color(theme::text_muted()),
                             );
                         } else {
                             ui.label(
@@ -285,7 +287,8 @@ impl PerseidApp {
                          stops decryption but leaves the trust in place.",
                         );
                         ui.hyperlink_to(
-                            RichText::new("Full setup and removal guide").color(theme::ACCENT_DARK),
+                            RichText::new("Full setup and removal guide")
+                                .color(theme::accent_strong()),
                             format!("{}/tls.md", branding::DOCS_URL),
                         );
                     });
@@ -296,7 +299,7 @@ impl PerseidApp {
                             RichText::new("Authorized testing only")
                                 .size(15.0)
                                 .strong()
-                                .color(theme::TEXT),
+                                .color(theme::text()),
                         );
                         ui.label(
                             "Intercepted HTTPS can include passwords, session tokens, and personal \

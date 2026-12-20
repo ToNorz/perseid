@@ -92,7 +92,7 @@ Burp and ZAP rankings are preserved in the [research section](#burp-and-zap-rese
 | --- | --- | --- |
 | Automated scan and alert triage | **Missing**: no scanner, passive checks, or alert management. | Deferred Pro-parity goal; scope and safety design required. |
 | Spidering and crawling | **Missing**: no crawler or automated content discovery. | Deferred Pro-parity goal; not a current capability. |
-| Extensions, scripts, and automation/API | **Missing**: no extension point, scripting layer, or automation API. | Longer-term discovery; no BApp binary compatibility. |
+| Extensions, scripts, and automation/API | **Partial** with an [offline catalog and custom JSON tools](workbench.md#extensions). No scripting or automation API. | Longer-term discovery; no BApp binary compatibility. |
 
 For current feature details, see the [README](../README.md), [Burp parity matrix](burp-parity.md), [roadmap](roadmap.md), and [getting started guide](getting-started.md).
 

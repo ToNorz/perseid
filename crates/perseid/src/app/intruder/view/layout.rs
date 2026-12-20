@@ -25,7 +25,7 @@ pub(super) fn request_layout_job(
             &mut job,
             &text[cursor..open],
             font,
-            theme::TEXT,
+            theme::text(),
             Color32::TRANSPARENT,
         );
         let content_start = open + marker.len();
@@ -34,7 +34,7 @@ pub(super) fn request_layout_job(
                 &mut job,
                 &text[open..],
                 font,
-                theme::RED,
+                theme::red(),
                 Color32::TRANSPARENT,
             );
             return job;
@@ -44,22 +44,22 @@ pub(super) fn request_layout_job(
             &mut job,
             marker,
             font,
-            theme::ACCENT_DARK,
-            theme::ACCENT_SOFT,
+            theme::accent_strong(),
+            theme::accent_soft(),
         );
         append_text(
             &mut job,
             &text[content_start..close],
             font,
-            theme::TEXT,
-            theme::SELECTED,
+            theme::text(),
+            theme::selected(),
         );
         append_text(
             &mut job,
             marker,
             font,
-            theme::ACCENT_DARK,
-            theme::ACCENT_SOFT,
+            theme::accent_strong(),
+            theme::accent_soft(),
         );
         cursor = close + marker.len();
     }
@@ -67,7 +67,7 @@ pub(super) fn request_layout_job(
         &mut job,
         &text[cursor..],
         font,
-        theme::TEXT,
+        theme::text(),
         Color32::TRANSPARENT,
     );
     job
