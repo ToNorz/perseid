@@ -98,6 +98,23 @@ jobs:
         if: matrix.os == 'linux'
         run: python scripts/generate-packager-config.py --os linux
 
+      # cargo-packager 0.11.8 downloads AppRun with mode 0764. Its cp step
+      # leaves 0744 under umask 022, which appimagetool correctly rejects.
+      - name: Stage executable AppImage launcher
+        if: matrix.os == 'linux'
+        run: |
+          set -euo pipefail
+          arch=$(uname -m)
+          case "$arch" in
+            x86_64) digest=f30140a43a0a59e46db21bdefdf749b9e9f2c6946e92afabbacf98b8ae73fb4f ;;
+            aarch64) digest=072f17c0895a85c490282fe5395c5007e5fc75da727e553b3b8fb680feb11578 ;;
+            *) exit 1 ;;
+          esac
+          launcher="AppRun-$arch"
+          curl -fsSL --retry 3 "https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/$launcher" -o "$RUNNER_TEMP/$launcher"
+          echo "$digest  $RUNNER_TEMP/$launcher" | sha256sum -c -
+          install -Dm755 "$RUNNER_TEMP/$launcher" "${XDG_CACHE_HOME:-$HOME/.cache}/.cargo-packager/AppImage/$launcher"
+
       - name: Package Linux AppImage and DEB
         if: matrix.os == 'linux'
         run: cargo packager --release --config packager.json
