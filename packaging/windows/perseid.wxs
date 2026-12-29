@@ -6,19 +6,19 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="Perseid"
-           Manufacturer="andyintheshell"
+           Manufacturer="ToNorz"
            Version="$(var.Version)"
            UpgradeCode="0C5D14C7-9702-5ED4-AF09-8FA5887A2E79"
            Scope="perMachine"
            Compressed="yes"
            Language="1033">
     <SummaryInformation Description="Perseid HTTP(S) security testing workbench"
-                        Manufacturer="andyintheshell" />
+                        Manufacturer="ToNorz" />
     <MajorUpgrade AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="A newer version of Perseid is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/andyintheshell/perseid" />
-    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/andyintheshell/perseid/releases" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/ToNorz/perseid" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/ToNorz/perseid/releases" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="INSTALLFOLDER" Name="Perseid" />

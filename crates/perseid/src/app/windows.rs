@@ -125,6 +125,8 @@ impl PerseidApp {
                 ui.add_space(2.0);
                 ui.weak("A lightweight web security workbench. Inspect, modify, and replay HTTP traffic.");
                 ui.weak("MIT OR Apache-2.0");
+                ui.separator();
+                self.updates.show(ui);
             });
         self.about_open = open;
     }

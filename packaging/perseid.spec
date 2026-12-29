@@ -3,7 +3,7 @@ Version: %{app_version}
 Release: 1
 Summary: A native HTTP(S) security testing workbench
 License: MIT OR Apache-2.0
-URL: https://github.com/andyintheshell/perseid
+URL: https://github.com/ToNorz/perseid
 # Include libraries loaded dynamically by the desktop backend as well as the
 # ELF dependencies detected automatically by rpmbuild.
 Requires: libglvnd-egl, libglvnd-glx, mesa-dri-drivers

@@ -3,11 +3,11 @@ resolver = "2"
 members = ["crates/perseid"]
 
 [workspace.package]
-version = "0.3.2"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/andyintheshell/perseid"
+repository = "https://github.com/ToNorz/perseid"
 
 [workspace.dependencies]
 brotli-decompressor = "6.1"

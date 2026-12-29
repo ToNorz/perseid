@@ -25,6 +25,21 @@ needed for the first plain-HTTP walkthrough.
 | macOS | CI-tested on the GitHub-hosted macOS 26 Apple Silicon runner. A universal Intel/Apple Silicon DMG is available; it is ad-hoc signed but not notarized. |
 | Windows | CI-tested on the GitHub-hosted Windows 2025 x64 runner. x64/ARM64 MSI and no-install ZIP downloads are available; Windows packages are unsigned. Graphics-driver and clean-install coverage is limited. |
 
+## Updating Perseid
+
+In this fork's desktop builds from v0.4.0 onward, open **About Perseid** and
+choose **Check for updates on GitHub**. This sends a direct HTTPS request to
+GitHub only when you ask. It bypasses system proxies and sends no project data,
+cookies, or captured traffic. The updater checks the latest public stable release
+of [ToNorz/perseid](https://github.com/ToNorz/perseid/releases/latest).
+
+Choose the format you originally installed. Perseid checks the file size and
+SHA-256 digest against GitHub's release metadata before saving the package in
+Downloads. Existing files are never replaced. This verifies download integrity
+but does not independently authenticate the publisher. Save your work and quit
+Perseid before installing the package or replacing a portable copy. For earlier
+versions, use the GitHub download link above.
+
 ## Install a published release
 
 ### Build the latest crates.io version
@@ -43,7 +58,7 @@ the `main` branch may include changes newer than the published release.
 ### Download a prebuilt binary
 
 Choose a platform package from
-[GitHub Releases](https://github.com/andyintheshell/perseid/releases/latest):
+[GitHub Releases](https://github.com/ToNorz/perseid/releases/latest):
 
 | Platform | Downloads |
 | --- | --- |
@@ -116,7 +131,7 @@ These checks do not promise support for every desktop and graphics configuration
 ## Build from the repository
 
 ```sh
-git clone https://github.com/andyintheshell/perseid.git
+git clone https://github.com/ToNorz/perseid.git
 cd perseid
 cargo run -p perseid --locked
 ```

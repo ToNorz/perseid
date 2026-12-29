@@ -47,6 +47,7 @@ mod sequencer;
 mod settings;
 mod target;
 mod tls;
+mod updates;
 mod util;
 mod utility_window;
 mod widgets;
@@ -387,6 +388,7 @@ pub struct PerseidApp {
     memory: MemoryMeter,
     memory_open: bool,
     about_open: bool,
+    updates: updates::Updates,
     #[cfg(target_os = "macos")]
     native_menu: Option<macos_menu::NativeMenu>,
     /// Forget the stored detail-panel height on the next HTTP history frame.
@@ -585,6 +587,7 @@ impl PerseidApp {
             memory: MemoryMeter::new(),
             memory_open: false,
             about_open: false,
+            updates: Default::default(),
             #[cfg(target_os = "macos")]
             native_menu: None,
             #[cfg(feature = "screenshots")]
@@ -745,6 +748,7 @@ impl PerseidApp {
             memory: MemoryMeter::new(),
             memory_open: false,
             about_open: false,
+            updates: Default::default(),
             #[cfg(target_os = "macos")]
             native_menu: None,
             #[cfg(feature = "screenshots")]

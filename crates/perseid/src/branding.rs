@@ -11,10 +11,10 @@ const LOCKUP_PNG: &[u8] = include_bytes!("../assets/logo-light.png");
 const MARK_PNG: &[u8] = include_bytes!("../assets/mark.png");
 
 /// Canonical repository URL used by the About window and help links.
-pub const REPOSITORY_URL: &str = "https://github.com/andyintheshell/perseid";
+pub const REPOSITORY_URL: &str = env!("CARGO_PKG_REPOSITORY");
 
 /// Hosted documentation root for the repository's `docs/` directory.
-pub const DOCS_URL: &str = "https://github.com/andyintheshell/perseid/blob/main/docs";
+pub const DOCS_URL: &str = "https://github.com/ToNorz/perseid/blob/main/docs";
 
 /// Window/task-bar icon, decoded from the 128 px app icon.
 pub fn window_icon() -> Option<IconData> {

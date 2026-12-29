@@ -12,12 +12,12 @@ app. For security researchers, CTF players, and developers testing their own app
 Used Burp Suite Community Edition? You'll recognize the workflow. Perseid is an
 independently developed alternative, **not yet a drop-in replacement**.
 
-[![CI](https://github.com/andyintheshell/perseid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andyintheshell/perseid/actions/workflows/ci.yml)
+[![CI](https://github.com/ToNorz/perseid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ToNorz/perseid/actions/workflows/ci.yml)
 [![Public alpha](https://img.shields.io/badge/status-public%20alpha-FF9915)](docs/roadmap.md)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-112D68)](LICENSE-MIT)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15832/badge)](https://www.bestpractices.dev/projects/15832)
 
-**[Download](https://github.com/andyintheshell/perseid/releases/latest)** ·
+**[Download](https://github.com/ToNorz/perseid/releases/latest)** ·
 [Get started](docs/getting-started.md) · [Screenshots](docs/screenshots.md) ·
 [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
 
@@ -43,8 +43,10 @@ independently developed alternative, **not yet a drop-in replacement**.
 
 ## Download and run
 
-**[Get the latest release →](https://github.com/andyintheshell/perseid/releases/latest)**
-Prebuilt downloads do not require Rust.
+**[Get the latest release →](https://github.com/ToNorz/perseid/releases/latest)**
+Prebuilt downloads do not require Rust. Starting with v0.4.0, open
+**About Perseid → Check for updates on GitHub** to download a verified update
+from this fork. [How updates work](docs/getting-started.md#updating-perseid).
 
 | Platform | Packages | Architecture |
 | --- | --- | --- |
@@ -73,7 +75,7 @@ perseid
 Or run the development version from `main`:
 
 ```sh
-git clone https://github.com/andyintheshell/perseid.git
+git clone https://github.com/ToNorz/perseid.git
 cd perseid
 cargo run -p perseid --locked
 ```
@@ -133,7 +135,7 @@ See the [workbench guide](docs/workbench.md) for tool walkthroughs and the
   header-editable only; previews can be truncated. WebSocket replay needs a
   live connection. [Tool limits →](docs/workbench.md#limits-and-persistence)
 
-Found a missing workflow or a bug? [Open an issue](https://github.com/andyintheshell/perseid/issues)
+Found a missing workflow or a bug? [Open an issue](https://github.com/ToNorz/perseid/issues)
 with your OS, reproduction steps, and what you expected.
 
 ## Learn more

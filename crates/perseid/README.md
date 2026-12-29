@@ -9,21 +9,21 @@ Perseid is built for security researchers, CTF players, and developers testing
 systems they own or are authorized to assess. It needs no Java runtime or bundled
 browser.
 
-[![CI](https://github.com/andyintheshell/perseid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andyintheshell/perseid/actions/workflows/ci.yml)
-[![Rust 1.95+](https://img.shields.io/badge/Rust-1.95%2B-orange?logo=rust)](https://github.com/andyintheshell/perseid/blob/main/rust-toolchain.toml)
-[![Public alpha](https://img.shields.io/badge/status-public%20alpha-FF9915)](https://github.com/andyintheshell/perseid/blob/main/docs/roadmap.md)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-112D68)](https://github.com/andyintheshell/perseid/blob/main/LICENSE-MIT)
+[![CI](https://github.com/ToNorz/perseid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ToNorz/perseid/actions/workflows/ci.yml)
+[![Rust 1.95+](https://img.shields.io/badge/Rust-1.95%2B-orange?logo=rust)](https://github.com/ToNorz/perseid/blob/main/rust-toolchain.toml)
+[![Public alpha](https://img.shields.io/badge/status-public%20alpha-FF9915)](https://github.com/ToNorz/perseid/blob/main/docs/roadmap.md)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-112D68)](https://github.com/ToNorz/perseid/blob/main/LICENSE-MIT)
 
-[Project home](https://github.com/andyintheshell/perseid) ·
-[Getting started](https://github.com/andyintheshell/perseid/blob/main/docs/getting-started.md) ·
-[Screenshots](https://github.com/andyintheshell/perseid/blob/main/docs/screenshots.md) ·
+[Project home](https://github.com/ToNorz/perseid) ·
+[Getting started](https://github.com/ToNorz/perseid/blob/main/docs/getting-started.md) ·
+[Screenshots](https://github.com/ToNorz/perseid/blob/main/docs/screenshots.md) ·
 [API documentation](https://docs.rs/perseid)
 
 ![Perseid HTTP history with side-by-side request and response views](https://raw.githubusercontent.com/andyintheshell/perseid/main/docs/images/perseid-main.png)
 
 > **Public alpha:** the core manual-testing workflows work today, but Perseid is
 > actively developed and is not a feature-complete or drop-in Burp replacement.
-> See the [capability matrix](https://github.com/andyintheshell/perseid/blob/main/docs/burp-parity.md)
+> See the [capability matrix](https://github.com/ToNorz/perseid/blob/main/docs/burp-parity.md)
 > for current coverage and limitations.
 
 > This README follows `main` and may describe features newer than the published
@@ -46,7 +46,7 @@ Unified HTTP/WebSocket history tables cover all
 retained captures with bounded metadata windows and lazy details/notes.
 Schema-v1 projects migrate atomically to v2 on open; back up
 before upgrading if older application compatibility is needed. See the
-[workbench guide](https://github.com/andyintheshell/perseid/blob/main/docs/workbench.md#projects-and-persistence)
+[workbench guide](https://github.com/ToNorz/perseid/blob/main/docs/workbench.md#projects-and-persistence)
 for exactly what is saved. Temporary projects evict the oldest captured
 records when they exceed the configurable `--temporary-retention-limit` and
 `--temporary-retention-bytes` limits (which default to unlimited; `0`
@@ -74,9 +74,9 @@ perseid
 ```
 
 For Linux build dependencies, macOS setup, and graphics requirements, see the
-[platform guide](https://github.com/andyintheshell/perseid/blob/main/docs/getting-started.md).
+[platform guide](https://github.com/ToNorz/perseid/blob/main/docs/getting-started.md).
 For compiled binaries that do not require a local Rust toolchain, use
-[GitHub Releases](https://github.com/andyintheshell/perseid/releases/latest):
+[GitHub Releases](https://github.com/ToNorz/perseid/releases/latest):
 Windows MSI or no-install ZIP (x64/ARM64), universal macOS DMG, or Linux
 AppImage/DEB (x86-64/ARM64). Windows packages are unsigned; macOS is ad-hoc
 signed but not notarized.
@@ -112,22 +112,22 @@ does not generate or persist a CA. To decrypt HTTPS, supply a
 `CertificateAuthority` in `TlsConfig` and enable the relevant `ProxySettings`.
 The desktop app manages CA files separately. Direct Repeater and Intruder
 requests bypass proxy interception, rewriting, and proxy scope enforcement.
-See the [proxy API example](https://github.com/andyintheshell/perseid/blob/main/crates/perseid/examples/headless.rs)
-and [workbench limits](https://github.com/andyintheshell/perseid/blob/main/docs/workbench.md#repeater).
+See the [proxy API example](https://github.com/ToNorz/perseid/blob/main/crates/perseid/examples/headless.rs)
+and [workbench limits](https://github.com/ToNorz/perseid/blob/main/docs/workbench.md#repeater).
 
 ## Safety and license
 
 Use Perseid only on targets you own or are explicitly authorized to assess.
 Captured traffic and CA keys are sensitive; read
-[Safety and privacy](https://github.com/andyintheshell/perseid/blob/main/docs/safety.md)
-and the [security policy](https://github.com/andyintheshell/perseid/blob/main/SECURITY.md).
+[Safety and privacy](https://github.com/ToNorz/perseid/blob/main/docs/safety.md)
+and the [security policy](https://github.com/ToNorz/perseid/blob/main/SECURITY.md).
 
 The source code is dual-licensed under
-[MIT](https://github.com/andyintheshell/perseid/blob/main/LICENSE-MIT) or
-[Apache-2.0](https://github.com/andyintheshell/perseid/blob/main/LICENSE-APACHE),
+[MIT](https://github.com/ToNorz/perseid/blob/main/LICENSE-MIT) or
+[Apache-2.0](https://github.com/ToNorz/perseid/blob/main/LICENSE-APACHE),
 at your option. `SPDX-License-Identifier: MIT OR Apache-2.0`.
 
 The Perseid name, logos, and visual identity are project branding and are not
 covered by those source-code licenses. Forks and modified versions must remove
 or replace them and use their own branding. See the
-[Perseid brand terms](https://github.com/andyintheshell/perseid/blob/main/branding/LICENSE-brand.txt).
+[Perseid brand terms](https://github.com/ToNorz/perseid/blob/main/branding/LICENSE-brand.txt).
