@@ -15,6 +15,8 @@ concurrency:
 jobs:
   scan:
     name: SonarQube Scan
+    # Forks must configure their own SonarCloud organization and project.
+    if: github.repository == 'andyintheshell/perseid' || (vars.SONAR_ORGANIZATION != '' && vars.SONAR_PROJECT_KEY != '')
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -24,5 +26,9 @@ jobs:
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+        with:
+          args: >-
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'andyintheshell' }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'andyintheshell_perseid' }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
