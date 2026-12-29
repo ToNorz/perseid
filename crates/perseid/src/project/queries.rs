@@ -1128,10 +1128,29 @@ mod tests {
         let snapshot = super::super::ProjectSnapshot { db: db.clone() };
         let cancel = AtomicBool::new(false);
         let page = snapshot
-            .http_history_page(500, 100, Some(1203), &cancel, |row| {
-                row.summary.parameters == 1
-            })
+            .http_history_page(
+                500,
+                100,
+                Some(1203),
+                &cancel,
+                |row| row.item.number,
+                |row| row.summary.parameters == 1,
+            )
             .unwrap();
+        let descending = snapshot
+            .http_history_page(
+                500,
+                100,
+                Some(1203),
+                &cancel,
+                |row| std::cmp::Reverse(row.item.number),
+                |row| row.summary.parameters == 1,
+            )
+            .unwrap();
+        assert_eq!(descending.total, 603);
+        assert_eq!(descending.selected_index, Some(1));
+        assert_eq!(descending.rows[0].item.number, 205);
+        assert_eq!(descending.rows[99].item.number, 7);
         assert_eq!(page.total, 603);
         assert_eq!(page.rows.len(), 100);
         assert_eq!(page.rows[0].item.id, 1001);
@@ -1164,7 +1183,14 @@ mod tests {
         assert!(load_ws_snapshot(&db, 0, 0).unwrap().0.is_empty());
         assert_eq!(
             snapshot
-                .http_history_page(0, usize::MAX, None, &cancel, |_| true)
+                .http_history_page(
+                    0,
+                    usize::MAX,
+                    None,
+                    &cancel,
+                    |row| row.item.number,
+                    |_| true
+                )
                 .unwrap()
                 .rows
                 .len(),
@@ -1184,17 +1210,31 @@ mod tests {
         let snapshot = super::super::ProjectSnapshot { db: db.clone() };
         let cancel = AtomicBool::new(false);
         let page = snapshot
-            .http_history_page(0, 10, None, &cancel, |_| {
-                let next = completed_http(2, 2, 2000, "GET", "example.com", "/new", 200);
-                insert_http(&db, &next, 2000, b"", b"");
-                true
-            })
+            .http_history_page(
+                0,
+                10,
+                None,
+                &cancel,
+                |row| row.item.number,
+                |_| {
+                    let next = completed_http(2, 2, 2000, "GET", "example.com", "/new", 200);
+                    insert_http(&db, &next, 2000, b"", b"");
+                    true
+                },
+            )
             .unwrap();
         assert_eq!(page.total, 1, "arrivals must not extend a running query");
         cancel.store(true, Ordering::Relaxed);
         assert_eq!(
             snapshot
-                .http_history_page(0, 10, None, &cancel, |_| panic!("cancelled"))
+                .http_history_page(
+                    0,
+                    10,
+                    None,
+                    &cancel,
+                    |row| row.item.number,
+                    |_| panic!("cancelled")
+                )
                 .unwrap()
                 .total,
             0
@@ -1204,7 +1244,7 @@ mod tests {
         future.record_version = schema::RECORD_VERSION + 1;
         insert_http(&db, &future, 1000, b"", b"");
         assert!(matches!(
-            snapshot.http_history_page(0, 10, None, &cancel, |_| true),
+            snapshot.http_history_page(0, 10, None, &cancel, |row| row.item.number, |_| true),
             Err(ProjectError::UnsupportedRecord { .. })
         ));
         let mut ws = ws_record(1, 1, 1000, 10, WsOpcodeRecord::Text, 0);

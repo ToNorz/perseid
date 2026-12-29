@@ -1,7 +1,7 @@
 //! Body-free history queries shared by temporary and disk-backed projects.
 //!
-//! Pages contain metadata only. Reads use short transactions, and filtering
-//! precedes pagination. Legacy records without summaries are decoded one at a
+//! Pages contain metadata only. HTTP filtering and sorting precede pagination
+//! within one read snapshot. Legacy records without summaries are decoded one at a
 //! time; newly captured records never need body reads to populate the table.
 
 use std::ops::Bound;
@@ -151,67 +151,57 @@ impl<T> HistoryPage<T> {
 }
 
 impl ProjectSnapshot {
-    pub(crate) fn http_history_page(
+    pub(crate) fn http_history_page<K: Ord>(
         &self,
         offset: usize,
         limit: usize,
         selected: Option<u64>,
         cancel: &AtomicBool,
+        sort_key: impl Fn(&HttpHistoryRow) -> K,
         mut matches: impl FnMut(&HttpHistoryRow) -> bool,
     ) -> Result<HistoryPage<HttpHistoryRow>> {
         let mut page = HistoryPage::new(offset);
         page.selected_id = selected;
-        let upper = {
-            let tx = self.db.begin_read()?;
-            let index = tx.open_table(schema::HTTP_BY_TIME)?;
-            index
-                .range::<(u64, u64)>(..)?
-                .next_back()
-                .transpose()?
-                .map(|(key, _)| key.value())
+        // Keep only the requested sort field and identity for each match.
+        // Use one read snapshot so incoming responses cannot change a sort
+        // key between ranking and loading the requested window.
+        let tx = self.db.begin_read()?;
+        let records = tx.open_table(schema::HTTP_EXCHANGES)?;
+        let decode = |bytes: &[u8]| -> Result<HttpHistoryRow> {
+            let record: HttpExchangeRecord = codec::decode(bytes)?;
+            queries::ensure_valid_record_version(record.record_version)?;
+            let summary = match &record.summary {
+                Some(summary) => summary.clone(),
+                None => {
+                    let (request, response) = queries::read_http_bodies(&tx, record.id)?;
+                    HttpSummary::from_item(&record.to_history_item(request, response))
+                }
+            };
+            Ok(HttpHistoryRow {
+                item: record.to_history_item(Vec::new(), Vec::new()),
+                summary,
+            })
         };
-        let Some(upper) = upper else { return Ok(page) };
-        let mut after = None;
-        loop {
+        let mut keys = Vec::new();
+        for entry in records.range::<u64>(..)? {
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(page);
+            }
+            let (id, value) = entry?;
+            let row = decode(value.value())?;
+            if matches(&row) {
+                keys.push((sort_key(&row), id.value()));
+            }
+        }
+        keys.sort_unstable();
+        page.total = keys.len();
+        page.selected_index = selected.and_then(|id| keys.iter().position(|(_, key)| *key == id));
+        for (_, id) in keys.into_iter().skip(offset).take(limit.min(1000)) {
             if cancel.load(Ordering::Relaxed) {
                 break;
             }
-            let tx = self.db.begin_read()?;
-            let index = tx.open_table(schema::HTTP_BY_TIME)?;
-            let records = tx.open_table(schema::HTTP_EXCHANGES)?;
-            let start = after.map_or(Bound::Unbounded, Bound::Excluded);
-            let keys: Vec<_> = index
-                .range((start, Bound::Included(upper)))?
-                .take(256)
-                .map(|entry| entry.map(|(key, _)| key.value()))
-                .collect::<std::result::Result<_, _>>()?;
-            for (_, id) in &keys {
-                if cancel.load(Ordering::Relaxed) {
-                    break;
-                }
-                let Some(value) = records.get(*id)? else {
-                    continue;
-                };
-                let record: HttpExchangeRecord = codec::decode(value.value())?;
-                queries::ensure_valid_record_version(record.record_version)?;
-                let summary = match &record.summary {
-                    Some(summary) => summary.clone(),
-                    None => {
-                        let (request, response) = queries::read_http_bodies(&tx, *id)?;
-                        HttpSummary::from_item(&record.to_history_item(request, response))
-                    }
-                };
-                let row = HttpHistoryRow {
-                    item: record.to_history_item(Vec::new(), Vec::new()),
-                    summary,
-                };
-                if matches(&row) {
-                    page.push(row, *id, selected, limit.min(1000));
-                }
-            }
-            after = keys.last().copied();
-            if keys.len() < 256 {
-                break;
+            if let Some(value) = records.get(id)? {
+                page.rows.push(decode(value.value())?);
             }
         }
         Ok(page)

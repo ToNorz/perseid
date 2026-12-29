@@ -25,6 +25,7 @@ mod events;
 mod extensions;
 mod file_dialog;
 mod history_filter;
+mod history_sort;
 mod history_view;
 mod input;
 mod inspector;
@@ -293,6 +294,7 @@ pub struct PerseidApp {
     capture_limit: usize,
     intercept_limit: usize,
     history: History,
+    http_sort: history_sort::Sort,
     http_table:
         history_view::HistoryTable<crate::project::HttpHistoryRow, crate::history::HistoryItem>,
     ws_table: history_view::HistoryTable<
@@ -508,6 +510,7 @@ impl PerseidApp {
             capture_limit: args.capture_limit,
             intercept_limit: args.intercept_limit,
             history: History::new(args.history_limit, args.history_bytes),
+            http_sort: Default::default(),
             http_table: Default::default(),
             ws_table: Default::default(),
             dropped_seen: 0,
@@ -669,6 +672,7 @@ impl PerseidApp {
             capture_limit: crate::proxy::DEFAULT_CAPTURE_LIMIT,
             intercept_limit: crate::proxy::DEFAULT_INTERCEPT_LIMIT,
             history: History::new(10, 1024),
+            http_sort: Default::default(),
             http_table: Default::default(),
             ws_table: Default::default(),
             dropped_seen: 0,

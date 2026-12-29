@@ -650,10 +650,10 @@ impl PerseidApp {
                 .column(Column::exact(58.0))
                 .column(Column::initial(280.0).at_least(150.0))
                 .column(Column::exact(48.0))
-                .column(Column::exact(62.0))
+                .column(Column::exact(82.0))
                 .column(Column::exact(70.0))
-                .column(Column::initial(72.0).at_least(54.0))
-                .column(Column::exact(54.0))
+                .column(Column::initial(82.0).at_least(54.0))
+                .column(Column::exact(72.0))
                 .column(Column::initial(130.0).at_least(70.0))
                 .column(Column::exact(38.0))
                 .column(Column::remainder().at_least(74.0));
@@ -667,22 +667,26 @@ impl PerseidApp {
 
             table
                 .header(20.0, |mut header| {
-                    for title in [
-                        "#",
-                        "Host",
-                        "Method",
-                        "URL",
-                        "Params",
-                        "Status code",
-                        "Length",
-                        "MIME type",
-                        "Extension",
-                        "Title",
-                        "TLS",
-                        "Time",
-                    ] {
+                    for (column, title) in history_sort::HEADERS {
                         header.col(|ui| {
-                            ui.label(RichText::new(title).strong().small().color(theme::text()));
+                            let active = self.http_sort.column == column;
+                            let arrow = match (active, self.http_sort.descending) {
+                                (false, _) => "",
+                                (true, true) => " ↓",
+                                (true, false) => " ↑",
+                            };
+                            let color = if active { theme::accent_strong() } else { theme::text() };
+                            let label = RichText::new(format!("{title}{arrow}")).strong().small().color(color);
+                            if ui.add(Label::new(label).truncate().sense(egui::Sense::click()))
+                                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                                .on_hover_text(format!("Sort by {title}"))
+                                .clicked()
+                            {
+                                self.http_sort.toggle(column);
+                                self.visible_key = None;
+                                self.scroll_to_selected = self.selected.is_some();
+                                ui.ctx().request_repaint();
+                            }
                         });
                     }
                 })
@@ -1274,6 +1278,74 @@ mod decoder_transfer_tests {
             },
         ] {
             frame(ctx, app, vec![event]).drop_without_applying_deltas();
+        }
+    }
+
+    #[test]
+    fn history_headers_sort_numeric_values_and_keep_the_exchange_selected() {
+        let mut app = PerseidApp::test_app();
+        app.main_tab = MainTab::Proxy;
+        app.proxy_section = ProxySection::HttpHistory;
+        app.history_filter = HistoryFilter::SHOW_ALL;
+        for id in 1..=3 {
+            app.history.apply(ProxyEvent::Started {
+                id,
+                timestamp: SystemTime::UNIX_EPOCH + Duration::from_secs(4 - id),
+                request: RequestInfo {
+                    method: "GET".into(),
+                    uri: format!("http://example.test/{id}"),
+                    scheme: "http".into(),
+                    host: "example.test".into(),
+                    path: format!("/{id}"),
+                    version: "HTTP/1.1".into(),
+                    headers: vec![],
+                },
+            });
+        }
+        for (id, status, len) in [(3, 200, 2), (2, 404, 10), (1, 200, 100)] {
+            app.history.apply(ProxyEvent::ResponseHead {
+                id,
+                head: ResponseHead {
+                    version: "HTTP/1.1".into(),
+                    status,
+                    reason: String::new(),
+                    headers: vec![],
+                },
+            });
+            app.history.apply(ProxyEvent::Finished {
+                id,
+                end: ExchangeEnd {
+                    duration: Duration::ZERO,
+                    request_body: CapturedBody::default(),
+                    result: ExchangeResult::Response {
+                        body: CapturedBody::from_bytes(vec![id as u8; len]),
+                    },
+                },
+            });
+        }
+        let ctx = egui::Context::default();
+        frame(&ctx, &mut app, vec![]).drop_without_applying_deltas();
+        assert_eq!(app.visible, [1, 2, 3]);
+        app.select_id(1);
+        for (header, order) in [
+            ("Length", [3, 2, 1]),
+            ("Length ↑", [1, 2, 3]),
+            ("Status code", [1, 3, 2]),
+            ("Time", [3, 2, 1]),
+            ("#", [1, 2, 3]),
+        ] {
+            click(&ctx, &mut app, header, egui::PointerButton::Primary);
+            frame(&ctx, &mut app, vec![]).drop_without_applying_deltas();
+            assert_eq!(app.visible, order, "{header}");
+            assert_eq!(app.selected, Some(1));
+            assert_eq!(
+                app.selected_http_item(1)
+                    .unwrap()
+                    .response_body()
+                    .unwrap()
+                    .data(),
+                &[1; 100]
+            );
         }
     }
 

@@ -249,24 +249,50 @@ impl PerseidApp {
             let offset =
                 self.http_table.wanted.saturating_sub(PAGE_SIZE / 2) / PAGE_SIZE * PAGE_SIZE;
             let selected = self.selected;
+            let sort = self.http_sort;
             let cancel = self.http_table.cancel.clone();
             let notify = self.notify.clone();
             std::thread::spawn(move || {
                 let needle = key.quick_search.trim().to_lowercase();
                 let search = key.filter.search();
-                let result =
-                    snapshot.http_history_page(offset, PAGE_SIZE * 2, selected, &cancel, |row| {
-                        (!key.scope_enabled
-                            || key.scope.is_empty()
-                            || site_map::host_in_scope(&row.item.request.host, &key.scope))
-                            && (needle.is_empty() || util::matches_filter(&row.item, &needle))
-                            && key.filter.matches_metadata(
-                                &row.item,
-                                &key.scope,
-                                &search,
-                                row.summary.parameters,
-                            )
-                    });
+                let matches = |row: &crate::project::HttpHistoryRow| {
+                    (!key.scope_enabled
+                        || key.scope.is_empty()
+                        || site_map::host_in_scope(&row.item.request.host, &key.scope))
+                        && (needle.is_empty() || util::matches_filter(&row.item, &needle))
+                        && key.filter.matches_metadata(
+                            &row.item,
+                            &key.scope,
+                            &search,
+                            row.summary.parameters,
+                        )
+                };
+                // The default order needs only two integers per matching row.
+                let result = if sort.column == history_sort::Column::Number {
+                    snapshot.http_history_page(
+                        offset,
+                        PAGE_SIZE * 2,
+                        selected,
+                        &cancel,
+                        |row| {
+                            if sort.descending {
+                                !row.item.number
+                            } else {
+                                row.item.number
+                            }
+                        },
+                        matches,
+                    )
+                } else {
+                    snapshot.http_history_page(
+                        offset,
+                        PAGE_SIZE * 2,
+                        selected,
+                        &cancel,
+                        |row| sort.stored(row),
+                        matches,
+                    )
+                };
                 let _ = sender.send(result);
                 notify();
             });
@@ -521,6 +547,19 @@ mod tests {
         let wire =
             crate::view::captured_message_bytes(app.selected_http_item(1).unwrap(), false).unwrap();
         assert!(wire.ends_with(&[0, 255, 42]));
+        app.http_sort.toggle(history_sort::Column::Number);
+        app.visible_key = None;
+        settle(&mut app);
+        assert_eq!(app.selected_row_index(), Some(149));
+        assert_eq!(app.http_table.row(0).unwrap().item.number, 150);
+        assert_eq!(
+            app.selected_http_item(1).unwrap().request_body.data(),
+            &[0, 255, 42]
+        );
+        app.http_sort.toggle(history_sort::Column::Number);
+        app.visible_key = None;
+        settle(&mut app);
+        assert_eq!(app.selected_row_index(), Some(0));
         app.move_selection(1000);
         settle(&mut app);
         assert_eq!(app.selected, Some(150));

@@ -201,6 +201,9 @@ HTTPS. The [local walkthrough](getting-started.md#try-it-with-a-local-target)
 is a quick way to verify the path without a browser or CA trust.
 
 - **HTTP history** has one row per HTTP exchange, including decrypted HTTPS.
+  Rows start in request-number order. Click a column heading to sort the
+  filtered history, then click it again to reverse the order. **#** sorts by
+  request number. The selected request and response stay together as rows move.
   `CONNECT` transport tunnels do not get their own rows. Right-click a row to
   open a Burp-style menu: add the host to scope; send the request to Intruder
   or Repeater, response tokens to Sequencer, or either message to Comparer or

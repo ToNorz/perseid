@@ -41,6 +41,11 @@ impl PerseidApp {
             }
             self.visible.push(item.id);
         }
+        self.visible.sort_by_cached_key(|id| {
+            self.history
+                .get(*id)
+                .map(|item| self.http_sort.cached(item, &self.title_cache))
+        });
         // Drop titles for exchanges that have been evicted or cleared.
         self.title_cache
             .borrow_mut()
