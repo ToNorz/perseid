@@ -1,9 +1,9 @@
 # Releasing Perseid
 
-Perseid follows PhotoCraft's release flow: native platform builds run from a
-protected `release` branch, the workflow creates or refreshes an unpublished
-GitHub Release, and a maintainer tests the downloads and publishes it manually.
-The workflow is deliberately separate from the normal `main`/pull-request CI.
+Push the tested commit from `main` to `release` to publish desktop packages.
+The workflow builds the universal DMG on an Intel Mac. A separate macOS 15
+Apple Silicon launch test can finish after publication. Its screenshot and
+diagnostics remain available in the Actions run.
 
 ## Current release formats
 
@@ -28,15 +28,16 @@ also need real-device smoke testing before we treat them as supported downloads.
    version being prepared. Run `cargo check --workspace` to update `Cargo.lock`;
    review and commit both files through the normal pull-request flow. The version
    produces tag `v<version>` and determines all asset names.
-2. Merge the reviewed `main` branch into the protected `release` branch and push
-   it. Manual dispatch can preflight the builders on another branch without
-   publishing; dispatching on `release` will create or update the draft as usual.
-3. Wait for all five native build jobs and the draft job to finish. The draft is
-   not public until someone publishes it. On a failed build, fix the issue on
-   `main`, merge the fix into `release`, and push again.
-4. Download and smoke-test the draft assets (check the list below), edit its
-   notes if needed, then use **Publish release** in GitHub. Treat an untested
-   draft as a release candidate, not evidence every target works.
+2. Push the same commit that ran on `main` to the protected `release` branch.
+   A manual dispatch on a different branch only tests the builds. A manual
+   dispatch on `release` prepares a draft for review.
+3. On a release push, GitHub automatically publishes after all five builds,
+   eleven Windows, Linux and Intel Mac installer tests, and the matching main
+   checks pass. A queued macOS 15 coverage job or one cancelled without a
+   runner does not block publication once Linux coverage passes. An actual
+   coverage test failure blocks publication.
+4. Check the independent Apple Silicon launch result. Retry runner shortages.
+   Investigate test failures and publish a patch if needed.
 
 The version in `Cargo.toml` is the only release-version input. Stable versions
 create ordinary releases; a SemVer pre-release version (for example
@@ -55,7 +56,7 @@ maintainers.
 
 - Allow GitHub Actions to create releases (`Settings → Actions → General →
   Workflow permissions`, with read/write access or an equivalent repository
-  policy). The workflow only grants `contents: write` to its final draft job.
+  policy). The workflow grants `contents: write` only to draft and publish jobs.
 - Protect the `release` branch and restrict who can push to it. Continue normal
   development and review on `main`.
 - No signing secrets are required by this initial workflow. This means MSI and

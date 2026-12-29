@@ -2,31 +2,20 @@ name: Installed release smoke test
 
 on:
   workflow_call:
+    inputs:
+      id: { type: string, required: true }
+      runner: { type: string, required: true }
+      artifact: { type: string, required: true }
+      format: { type: string, required: true }
 
 permissions:
   contents: read
 
 jobs:
   smoke:
-    name: ${{ matrix.id }}
-    runs-on: ${{ matrix.runner }}
+    name: ${{ inputs.id }}
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { id: windows-x64-msi, artifact: windows-x64, runner: windows-2025, format: msi }
-          - { id: windows-arm64-msi, artifact: windows-arm64, runner: windows-11-arm, format: msi }
-          - { id: windows-x64-portable, artifact: windows-x64, runner: windows-2025, format: portable }
-          - { id: windows-arm64-portable, artifact: windows-arm64, runner: windows-11-arm, format: portable }
-          - { id: linux-x64-deb, artifact: linux-x64, runner: ubuntu-22.04, format: deb }
-          - { id: linux-arm64-deb, artifact: linux-arm64, runner: ubuntu-22.04-arm, format: deb }
-          - { id: linux-x64-rpm, artifact: linux-x64, runner: ubuntu-22.04, format: rpm }
-          - { id: linux-arm64-rpm, artifact: linux-arm64, runner: ubuntu-22.04-arm, format: rpm }
-          - { id: linux-x64-appimage, artifact: linux-x64, runner: ubuntu-22.04, format: appimage }
-          - { id: linux-arm64-appimage, artifact: linux-arm64, runner: ubuntu-22.04-arm, format: appimage }
-          - { id: macos-arm64-dmg, artifact: macos-universal, runner: macos-15, format: dmg }
-          - { id: macos-x64-dmg, artifact: macos-universal, runner: macos-15-intel, format: dmg }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -36,7 +25,7 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-${{ matrix.artifact }}
+          name: release-${{ inputs.artifact }}
           path: packages
 
       - name: Test smoke-test failure handling
@@ -52,8 +41,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          FORMAT: ${{ matrix.format }}
-          SMOKE_ID: ${{ matrix.id }}
+          FORMAT: ${{ inputs.format }}
+          SMOKE_ID: ${{ inputs.id }}
           GALLIUM_DRIVER: llvmpipe
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
@@ -75,10 +64,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Installed app smoke test failed' }
 
       - name: Install and launch Linux package
-        if: runner.os == 'Linux' && matrix.format != 'rpm'
+        if: runner.os == 'Linux' && inputs.format != 'rpm'
         env:
-          FORMAT: ${{ matrix.format }}
-          SMOKE_ID: ${{ matrix.id }}
+          FORMAT: ${{ inputs.format }}
+          SMOKE_ID: ${{ inputs.id }}
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
           set -euo pipefail
@@ -101,9 +90,9 @@ jobs:
           '
 
       - name: Install and launch RPM on Fedora
-        if: matrix.format == 'rpm'
+        if: inputs.format == 'rpm'
         env:
-          SMOKE_ID: ${{ matrix.id }}
+          SMOKE_ID: ${{ inputs.id }}
         run: |
           mkdir -p smoke
           docker run --rm -v "$PWD:/workspace" -w /workspace \
@@ -114,7 +103,7 @@ jobs:
       - name: Install and launch macOS disk image
         if: runner.os == 'macOS'
         env:
-          SMOKE_ID: ${{ matrix.id }}
+          SMOKE_ID: ${{ inputs.id }}
         run: |
           set -euo pipefail
           mkdir -p smoke
@@ -129,7 +118,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: smoke-${{ matrix.id }}
+          name: smoke-${{ inputs.id }}
           path: smoke/
           if-no-files-found: warn
           retention-days: 14

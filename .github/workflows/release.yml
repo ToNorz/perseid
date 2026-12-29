@@ -1,4 +1,4 @@
-name: Draft desktop release
+name: Desktop release
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: perseid-release-${{ github.ref }}
+  group: perseid-release-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
           - { id: windows-arm64, runner: windows-11-arm, os: windows, arch: arm64 }
           - { id: linux-x64, runner: ubuntu-22.04, os: linux, arch: x64 }
           - { id: linux-arm64, runner: ubuntu-22.04-arm, os: linux, arch: arm64 }
-          - { id: macos-universal, runner: macos-15, os: macos, arch: universal }
+          - { id: macos-universal, runner: macos-26-intel, os: macos, arch: universal }
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: '0'
@@ -139,7 +139,37 @@ jobs:
   smoke:
     name: Install and launch release packages
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: windows-x64-msi, artifact: windows-x64, runner: windows-2025, format: msi }
+          - { id: windows-arm64-msi, artifact: windows-arm64, runner: windows-11-arm, format: msi }
+          - { id: windows-x64-portable, artifact: windows-x64, runner: windows-2025, format: portable }
+          - { id: windows-arm64-portable, artifact: windows-arm64, runner: windows-11-arm, format: portable }
+          - { id: linux-x64-deb, artifact: linux-x64, runner: ubuntu-22.04, format: deb }
+          - { id: linux-arm64-deb, artifact: linux-arm64, runner: ubuntu-22.04-arm, format: deb }
+          - { id: linux-x64-rpm, artifact: linux-x64, runner: ubuntu-22.04, format: rpm }
+          - { id: linux-arm64-rpm, artifact: linux-arm64, runner: ubuntu-22.04-arm, format: rpm }
+          - { id: linux-x64-appimage, artifact: linux-x64, runner: ubuntu-22.04, format: appimage }
+          - { id: linux-arm64-appimage, artifact: linux-arm64, runner: ubuntu-22.04-arm, format: appimage }
+          - { id: macos-x64-dmg, artifact: macos-universal, runner: macos-26-intel, format: dmg }
     uses: ./.github/workflows/installer-smoke.yml
+    with:
+      id: ${{ matrix.id }}
+      runner: ${{ matrix.runner }}
+      artifact: ${{ matrix.artifact }}
+      format: ${{ matrix.format }}
+
+  apple-silicon:
+    name: Apple Silicon launch verification
+    needs: build
+    uses: ./.github/workflows/installer-smoke.yml
+    with:
+      id: macos-arm64-dmg
+      runner: macos-15
+      artifact: macos-universal
+      format: dmg
 
   draft:
     if: github.ref == 'refs/heads/release'
@@ -173,7 +203,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p screenshots
-          for id in windows-x64-msi windows-arm64-msi windows-x64-portable windows-arm64-portable linux-x64-deb linux-arm64-deb linux-x64-rpm linux-arm64-rpm linux-x64-appimage linux-arm64-appimage macos-arm64-dmg macos-x64-dmg; do
+          for id in windows-x64-msi windows-arm64-msi windows-x64-portable windows-arm64-portable linux-x64-deb linux-arm64-deb linux-x64-rpm linux-arm64-rpm linux-x64-appimage linux-arm64-appimage macos-x64-dmg; do
             test -s "smoke/smoke-$id/$id.png"
             cp "smoke/smoke-$id/$id.png" "screenshots/installer-$id.png"
           done
@@ -247,4 +277,29 @@ jobs:
                 --draft
             fi
           fi
-          echo "Draft ready: $tag — review the assets and notes, then publish manually."
+          echo "Draft ready: $tag"
+
+  publish:
+    # Only a release-branch push can publish. Manual builds stay in draft.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release'
+    needs: draft
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: write
+    concurrency: perseid-publish
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish after main checks and verify the draft commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 scripts/release_checks.py "$GITHUB_SHA"
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
+          tag="v$version"
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/release" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh release view "$tag" --json targetCommitish,isDraft --jq 'select(.isDraft) | .targetCommitish')" = "$GITHUB_SHA"
+          gh release edit "$tag" --draft=false
