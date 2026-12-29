@@ -1,6 +1,6 @@
 # Perseid screenshot gallery
 
-Generated from `9492846b16e7ee0fd498370107979b04d46e5cb4` by the [Screenshots workflow](https://github.com/ToNorz/perseid/actions/runs/52528859996) (attempt 1).
+Generated from `948ca6fe5fa28c033b7eb95052a9760cb5bbd69b` by the [Screenshots workflow](https://github.com/ToNorz/perseid/actions/runs/52545953533) (attempt 1).
 
 ## Proxy - HTTP history
 
