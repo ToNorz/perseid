@@ -1,9 +1,10 @@
-//! User-initiated, anonymous GitHub downloads isolated from proxy traffic.
+//! Anonymous release checks and approval-only installs isolated from proxy traffic.
+mod install;
 use std::{
     io::{Read, Write},
     path::{Path, PathBuf},
     sync::mpsc::{self, Receiver},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use reqwest::blocking::Client;
@@ -50,13 +51,45 @@ fn packages(os: &str, arch: &str) -> &'static [&'static str] {
     }
 }
 
+fn installed_formats() -> &'static [&'static str] {
+    let formats = packages(std::env::consts::OS, std::env::consts::ARCH);
+    if formats.is_empty() {
+        return formats;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        if install::appimage_path().is_some() {
+            return &formats[..1];
+        }
+        if Path::new("/usr/bin/dpkg").is_file() {
+            return &formats[1..2];
+        }
+        if Path::new("/usr/bin/rpm").is_file() {
+            return &formats[2..];
+        }
+        &formats[1..]
+    }
+    #[cfg(windows)]
+    {
+        let msi = std::env::current_exe().is_ok_and(|exe| {
+            ["ProgramFiles", "ProgramW6432"]
+                .iter()
+                .filter_map(std::env::var_os)
+                .any(|root| exe.starts_with(root))
+        });
+        if msi { &formats[..1] } else { &formats[1..] }
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    formats
+}
+
 #[derive(Default)]
 enum Status {
     #[default]
     Idle,
     Current,
     Available(Version, Vec<Asset>),
-    Saved(PathBuf),
+    Installed(Version),
     Failed(String),
 }
 
@@ -142,11 +175,7 @@ fn check() -> Result<Status, String> {
     }
     let release = serde_json::from_reader(response.take(1024 * 1024))
         .map_err(|_| "Could not read the GitHub release.")?;
-    select(
-        release,
-        CURRENT,
-        packages(std::env::consts::OS, std::env::consts::ARCH),
-    )
+    select(release, CURRENT, installed_formats())
 }
 
 fn save(reader: impl Read, asset: &Asset, folder: &Path) -> std::io::Result<PathBuf> {
@@ -179,9 +208,7 @@ fn save(reader: impl Read, asset: &Asset, folder: &Path) -> std::io::Result<Path
     Ok(path)
 }
 
-fn download(version: Version, asset: Asset) -> Result<Status, String> {
-    let folder = dirs::download_dir().ok_or("Unable to locate Downloads.")?;
-    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+fn fetch(version: &Version, asset: &Asset) -> Result<reqwest::blocking::Response, String> {
     let response = client(300)?
         .get(format!(
             "{REPOSITORY_URL}/releases/download/v{version}/{}",
@@ -192,53 +219,184 @@ fn download(version: Version, asset: Asset) -> Result<Status, String> {
     if response.status() != 200 {
         return Err(format!("Download failed (HTTP {}).", response.status()));
     }
-    save(response, &asset, &folder)
-        .map(Status::Saved)
-        .map_err(|e| {
-            if e.kind() == std::io::ErrorKind::AlreadyExists {
-                format!("{} already exists in Downloads.", asset.name)
-            } else {
-                e.to_string()
-            }
-        })
+    Ok(response)
 }
+
+// A previous download is only a candidate. Copy through the same bounded
+// verifier as a fresh response so installers never run from Downloads.
+fn prepare<R: Read>(
+    asset: &Asset,
+    cache: &Path,
+    downloads: Option<&Path>,
+    staging: &Path,
+    fetch: impl FnOnce() -> Result<R, String>,
+) -> Result<PathBuf, String> {
+    for folder in std::iter::once(cache).chain(downloads) {
+        let candidate = folder.join(&asset.name);
+        if candidate
+            .symlink_metadata()
+            .is_ok_and(|m| m.is_file() && m.len() == asset.size)
+            && let Ok(file) = std::fs::File::open(candidate)
+            && let Ok(path) = save(file, asset, staging)
+        {
+            return Ok(path);
+        }
+    }
+    let verified = save(fetch()?, asset, staging).map_err(|e| e.to_string())?;
+    // Keep a verified copy for an interrupted or declined OS install.
+    let cached = cache.join(&asset.name);
+    if let Ok(mut tmp) = tempfile::NamedTempFile::new_in(cache)
+        && let Ok(mut source) = std::fs::File::open(&verified)
+        && std::io::copy(&mut source, &mut tmp).is_ok()
+    {
+        let _ = tmp.persist(cached);
+    }
+    Ok(verified)
+}
+
+fn install_update(version: &Version, asset: &Asset) -> Result<(), String> {
+    let cache = dirs::cache_dir()
+        .ok_or("Update cache unavailable.")?
+        .join("perseid/updates");
+    std::fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+    let staging = tempfile::tempdir_in(&cache).map_err(|e| e.to_string())?;
+    let package = prepare(
+        asset,
+        &cache,
+        dirs::download_dir().as_deref(),
+        staging.path(),
+        || fetch(version, asset),
+    )?;
+    install::apply(&package).map_err(|e| format!("Installation did not complete. {e}"))?;
+    let _ = std::fs::remove_file(cache.join(&asset.name));
+    Ok(())
+}
+
+const AUTO_KEY: &str = "perseid.updates.automatic";
+const INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 
 #[derive(Default)]
 pub(super) struct Updates {
     status: Status,
-    pending: Option<(&'static str, Receiver<Status>)>,
+    pending: Option<Receiver<Status>>,
+    automatic: bool,
+    next_check: Option<Instant>,
+    prompt: bool,
+    installing: bool,
 }
 
 impl Updates {
-    fn start(
-        &mut self,
-        ui: &egui::Ui,
-        label: &'static str,
-        task: impl FnOnce() -> Result<Status, String> + Send + 'static,
-    ) {
+    pub fn new(storage: Option<&dyn eframe::Storage>) -> Self {
+        let automatic = storage.and_then(|s| s.get_string(AUTO_KEY)).as_deref() != Some("false");
+        Self {
+            automatic,
+            ..Default::default()
+        }
+    }
+
+    pub fn save(&self, storage: &mut dyn eframe::Storage) {
+        storage.set_string(AUTO_KEY, self.automatic.to_string());
+    }
+
+    fn start(&mut self, ctx: &egui::Context, task: impl FnOnce() -> Status + Send + 'static) {
         let (tx, rx) = mpsc::channel();
-        let ctx = ui.ctx().clone();
-        self.pending = Some((label, rx));
+        let ctx = ctx.clone();
+        self.pending = Some(rx);
         std::thread::spawn(move || {
-            let _ = tx.send(task().unwrap_or_else(Status::Failed));
+            let _ = tx.send(task());
             ctx.request_repaint();
         });
     }
 
-    pub(super) fn show(&mut self, ui: &mut egui::Ui) {
-        if let Some((label, rx)) = &self.pending {
-            match rx.try_recv() {
-                Ok(status) => self.status = status,
-                Err(mpsc::TryRecvError::Empty) => {
-                    ui.horizontal(|ui| {
-                        ui.spinner();
-                        ui.label(*label);
-                    });
-                    return;
-                }
-                Err(_) => self.status = Status::Failed("Update interrupted.".into()),
-            }
+    fn check_now(&mut self, ctx: &egui::Context) {
+        self.next_check = Some(Instant::now() + INTERVAL);
+        self.start(ctx, || check().unwrap_or_else(Status::Failed));
+    }
+
+    fn due(&self, now: Instant) -> bool {
+        self.automatic
+            && self.pending.is_none()
+            && !self.prompt
+            && !matches!(self.status, Status::Installed(_))
+            && self.next_check.is_none_or(|next| now >= next)
+    }
+
+    fn poll(&mut self, about_open: bool) {
+        if let Some(rx) = &self.pending {
+            let status = match rx.try_recv() {
+                Ok(status) => status,
+                Err(mpsc::TryRecvError::Empty) => return,
+                Err(_) => Status::Failed("Update interrupted.".into()),
+            };
+            self.prompt = !about_open
+                && (self.installing
+                    || (self.automatic
+                        && matches!(&status, Status::Available(_, assets) if !assets.is_empty())));
+            self.status = status;
             self.pending = None;
+            self.installing = false;
+        }
+    }
+
+    pub fn tick(&mut self, ctx: &egui::Context, about_open: bool) {
+        self.poll(about_open);
+        if self.due(Instant::now()) {
+            self.check_now(ctx);
+        }
+        if about_open {
+            self.prompt = false;
+        }
+        if self.prompt {
+            let mut open = true;
+            egui::Window::new("Perseid update")
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+                .show(ctx, |ui| {
+                    ui.set_max_width(420.0);
+                    self.controls(ui);
+                    if !self.installing
+                        && ui
+                            .button(if matches!(self.status, Status::Available(..)) {
+                                "Later"
+                            } else {
+                                "Close"
+                            })
+                            .clicked()
+                    {
+                        self.prompt = false;
+                    }
+                });
+            self.prompt &= open;
+        }
+    }
+
+    pub(super) fn show(&mut self, ui: &mut egui::Ui) {
+        ui.checkbox(
+            &mut self.automatic,
+            "Automatically check GitHub for updates",
+        );
+        self.controls(ui);
+        if self.pending.is_none()
+            && !matches!(self.status, Status::Installed(_))
+            && ui.button("Check for updates on GitHub").clicked()
+        {
+            self.check_now(ui.ctx());
+        }
+    }
+
+    fn controls(&mut self, ui: &mut egui::Ui) {
+        if self.pending.is_some() {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(if self.installing {
+                    "Preparing, verifying and installing the update…"
+                } else {
+                    "Checking GitHub…"
+                });
+            });
+            return;
         }
         let mut selected = None;
         match &self.status {
@@ -249,9 +407,9 @@ impl Updates {
             Status::Failed(reason) => {
                 ui.label(reason);
             }
-            Status::Saved(path) => {
-                ui.label(format!("SHA-256 verified. Saved to {}", path.display()));
-                ui.weak("Close Perseid before installing the downloaded package.");
+            Status::Installed(version) => {
+                ui.strong(format!("Perseid {version} installed"));
+                ui.label("Save your work, then quit and reopen Perseid to use the update.");
             }
             Status::Available(version, assets) => {
                 ui.strong(format!("Perseid {version} is available"));
@@ -261,29 +419,30 @@ impl Updates {
                 );
                 if assets.is_empty() {
                     ui.label("No verifiable package for this device. See release notes.");
-                }
-                for asset in assets {
-                    if ui
-                        .button(format!(
-                            "Download {} ({:.1} MB)",
-                            asset.name,
-                            asset.size as f64 / 1e6
-                        ))
-                        .clicked()
-                    {
-                        selected = Some((version.clone(), asset.clone()));
+                } else {
+                    ui.label("Perseid will reuse a verified copy or fetch the update from GitHub. Your system may request permission.");
+                    if assets.len() > 1 {
+                        ui.weak("Choose your current installation format.");
+                    }
+                    for asset in assets {
+                        let format = if asset.name.ends_with(".zip") {
+                            "portable ZIP"
+                        } else {
+                            asset.name.rsplit('.').next().unwrap_or_default()
+                        };
+                        if ui.button(format!("Install update ({format})")).clicked() {
+                            selected = Some((version.clone(), asset.clone()));
+                        }
                     }
                 }
             }
         }
         if let Some((version, asset)) = selected {
-            self.start(
-                ui,
-                "Downloading to Downloads and verifying SHA-256…",
-                move || download(version, asset),
-            );
-        } else if ui.button("Check for updates on GitHub").clicked() {
-            self.start(ui, "Checking GitHub…", check);
+            self.installing = true;
+            self.start(ui.ctx(), move || match install_update(&version, &asset) {
+                Ok(()) => Status::Installed(version),
+                Err(reason) => Status::Failed(reason),
+            });
         }
     }
 }
@@ -309,6 +468,59 @@ mod tests {
             prerelease: false,
             assets: vec![package()],
         }
+    }
+
+    #[test]
+    fn auto_checks_obey_preference_schedule_and_require_approval() {
+        let now = Instant::now();
+        assert!(!Updates::default().due(now));
+        let mut updates = Updates::new(None);
+        assert!(updates.due(now));
+        updates.next_check = Some(now + INTERVAL);
+        assert!(!updates.due(now));
+        assert!(updates.due(now + INTERVAL));
+        let (tx, rx) = mpsc::channel();
+        updates.pending = Some(rx);
+        assert!(!updates.due(now + INTERVAL));
+        tx.send(Status::Available(Version::new(0, 10, 0), vec![package()]))
+            .unwrap();
+        updates.poll(false);
+        assert!(updates.prompt);
+        assert!(!updates.installing && updates.pending.is_none());
+        assert!(!updates.due(now + INTERVAL));
+        updates.prompt = false;
+        updates.automatic = false;
+        assert!(!updates.due(now + INTERVAL));
+    }
+
+    #[test]
+    fn verified_local_and_cached_packages_never_fetch_again() {
+        let cache = tempfile::tempdir().unwrap();
+        let downloads = tempfile::tempdir().unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let asset = package();
+        let cached = cache.path().join(&asset.name);
+        let existing = downloads.path().join(&asset.name);
+        std::fs::write(&cached, b"bad").unwrap();
+        std::fs::write(&existing, b"abc").unwrap();
+        let offline = || -> Result<&[u8], String> { panic!("unexpected download") };
+        let path = prepare(
+            &asset,
+            cache.path(),
+            Some(downloads.path()),
+            tmp.path(),
+            offline,
+        )
+        .unwrap();
+        assert_eq!(std::fs::read(path).unwrap(), b"abc");
+        assert_eq!(std::fs::read(existing).unwrap(), b"abc");
+        let tmp = tempfile::tempdir().unwrap();
+        assert!(prepare(&asset, cache.path(), None, tmp.path(), || Ok(&b"xyz"[..])).is_err());
+        assert_eq!(tmp.path().read_dir().unwrap().count(), 0);
+        prepare(&asset, cache.path(), None, tmp.path(), || Ok(&b"abc"[..])).unwrap();
+        let retry = tempfile::tempdir().unwrap();
+        let path = prepare(&asset, cache.path(), None, retry.path(), offline).unwrap();
+        assert_eq!(std::fs::read(path).unwrap(), b"abc");
     }
 
     #[test]

@@ -54,12 +54,13 @@ mod tests {
     }
 
     #[test]
-    fn app_settings_save_only_geometry_not_the_shared_workspace() {
+    fn app_settings_save_geometry_and_update_preference_without_workspace_data() {
         let mut app = crate::app::PerseidApp::test_app();
         app.search.query = "sensitive captured message".to_owned();
         let mut storage = Storage::default();
         eframe::App::save(&mut app, &mut storage);
-        assert_eq!(storage.0.len(), 2);
+        assert_eq!(storage.0.len(), 3);
+        assert_eq!(storage.0["perseid.updates.automatic"], "false");
         assert!(storage.0.contains_key("perseid.search.geometry"));
         assert!(storage.0.contains_key("perseid.comparer.geometry"));
         assert!(storage.0.values().all(|value| !value.contains("sensitive")));

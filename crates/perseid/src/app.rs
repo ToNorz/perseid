@@ -590,7 +590,11 @@ impl PerseidApp {
             memory: MemoryMeter::new(),
             memory_open: false,
             about_open: false,
-            updates: Default::default(),
+            updates: if screenshot_mode {
+                Default::default()
+            } else {
+                updates::Updates::new(cc.storage)
+            },
             #[cfg(target_os = "macos")]
             native_menu: None,
             #[cfg(feature = "screenshots")]
@@ -773,6 +777,7 @@ impl eframe::App for PerseidApp {
         if self.screenshots.is_some() {
             return;
         }
+        self.updates.save(storage);
         self.appearance.save(storage);
         self.extensions.save(storage);
         self.search.window.save(storage, "perseid.search.geometry");
@@ -835,6 +840,7 @@ impl eframe::App for PerseidApp {
             .show(ui, |ui| self.main_content(ui));
 
         self.memory_window(&ctx);
+        self.updates.tick(&ctx, self.about_open);
         self.about_window(&ctx);
         self.tls_setup_window(&ctx);
         self.project_windows(&ctx);

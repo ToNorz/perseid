@@ -44,9 +44,9 @@ independently developed alternative, **not yet a drop-in replacement**.
 ## Download and run
 
 **[Get the latest release →](https://github.com/ToNorz/perseid/releases/latest)**
-Prebuilt downloads do not require Rust. Starting with v0.4.0, open
-**About Perseid → Check for updates on GitHub** to download a verified update
-from this fork. [How updates work](docs/getting-started.md#updating-perseid).
+Prebuilt downloads do not require Rust. Starting with v0.4.2, Perseid checks
+GitHub automatically and asks before installing an update. You can turn off
+automatic checks in **About Perseid**. [How updates work](docs/getting-started.md#updating-perseid).
 
 | Platform | Packages | Architecture |
 | --- | --- | --- |

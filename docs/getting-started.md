@@ -27,18 +27,29 @@ needed for the first plain-HTTP walkthrough.
 
 ## Updating Perseid
 
-In this fork's desktop builds from v0.4.0 onward, open **About Perseid** and
-choose **Check for updates on GitHub**. This sends a direct HTTPS request to
-GitHub only when you ask. It bypasses system proxies and sends no project data,
-cookies, or captured traffic. The updater checks the latest public stable release
-of [ToNorz/perseid](https://github.com/ToNorz/perseid/releases/latest).
+Starting in v0.4.2, Perseid checks this fork’s
+[latest stable release](https://github.com/ToNorz/perseid/releases/latest)
+on startup and every 24 hours while open. Disable **Automatically check GitHub
+for updates** in **About Perseid** to use manual checks only. These direct
+HTTPS checks bypass system proxies and send the app version to GitHub. They
+do not include project data, cookies or captured traffic.
 
-Choose the format you originally installed. Perseid checks the file size and
-SHA-256 digest against GitHub's release metadata before saving the package in
-Downloads. Existing files are never replaced. This verifies download integrity
-but does not independently authenticate the publisher. Save your work and quit
-Perseid before installing the package or replacing a portable copy. For earlier
-versions, use the GitHub download link above.
+Choose **Later** to keep working or **Install update** to approve the displayed
+version. Perseid checks its cache and Downloads for the exact package before
+fetching anything else. It checks the size and SHA-256 against GitHub release
+metadata before installing. This verifies file integrity without independently
+authenticating the publisher. Your OS may also request permission.
+
+- On macOS, run the installed app from a writable location outside the DMG.
+  Perseid verifies the staged bundle’s signature and swaps it into place.
+- Windows uses Windows Installer for Program Files installations and replaces
+  the executable in place for portable copies.
+- Linux replaces a writable AppImage or uses `pkexec` with `dpkg` or `rpm`
+  for a system installation.
+
+Save your work and reopen Perseid after installation. If you're on v0.4.0 or
+v0.4.1, use **About Perseid → Check for updates on GitHub** and install the
+download once to get the new updater.
 
 ## Install a published release
 
