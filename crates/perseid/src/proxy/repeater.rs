@@ -24,7 +24,7 @@ use hyper_util::rt::TokioExecutor;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, oneshot};
 
 use crate::proxy::events::{CapturedBody, HeaderList};
-use crate::proxy::message::parse_request_head;
+use crate::proxy::message::{ParsedRequestHead, parse_request_head};
 use crate::proxy::tls::{self, UpstreamTlsError};
 use crate::proxy::util::{
     IntoProxyBody, ProxyBody, forwarded_headers, header_list, sanitized_accept_encoding,
@@ -90,6 +90,14 @@ pub struct RepeaterRequest {
 }
 
 impl RepeaterRequest {
+    /// Resolve the editor's destination using the normal parser, without
+    /// scanning or decoding a potentially multi-megabyte body on every frame.
+    pub(crate) fn preview_uri(raw: &str, scheme: &str, host: &str) -> Result<Uri, RepeaterError> {
+        let prefix = &raw[..raw.floor_char_boundary(MAX_HEAD_BYTES + 4)];
+        let (head, _) = super::split_raw_request(prefix);
+        Ok(resolved_head(head, scheme, host)?.uri)
+    }
+
     /// Parse an edited raw request head and body.
     ///
     /// Origin-form request targets (`GET /path HTTP/1.1` plus `Host`) use
@@ -102,23 +110,11 @@ impl RepeaterRequest {
         default_scheme: &str,
         default_host: &str,
     ) -> Result<Self, RepeaterError> {
-        if head
-            .len()
-            .saturating_add(default_host.len())
-            .saturating_add(default_scheme.len())
-            > MAX_HEAD_BYTES
-            || head.len().saturating_add(body.len()) > MAX_REQUEST_BYTES
-        {
+        if head.len().saturating_add(body.len()) > MAX_REQUEST_BYTES {
             return Err(RepeaterError::RequestTooLarge);
         }
-        let parsed = parse_request_head(head).map_err(RepeaterError::InvalidRequest)?;
-        let (scheme, authority, path) =
-            resolve_target(&parsed.uri, default_scheme, default_host, &parsed.headers)?;
-        let uri_text = format!("{scheme}://{authority}{path}");
-        let uri = uri_text.parse::<Uri>().map_err(|_| {
-            RepeaterError::InvalidRequest(format!("invalid target URI `{uri_text}`"))
-        })?;
-
+        let parsed = resolved_head(head, default_scheme, default_host)?;
+        let uri = parsed.uri;
         let mut headers = HeaderMap::new();
         for (name, value) in forwarded_headers(&parsed.headers) {
             headers.append(name, value);
@@ -158,6 +154,30 @@ impl RepeaterRequest {
             body,
         })
     }
+}
+
+fn resolved_head(
+    head: &str,
+    default_scheme: &str,
+    default_host: &str,
+) -> Result<ParsedRequestHead, RepeaterError> {
+    if head
+        .len()
+        .saturating_add(default_host.len())
+        .saturating_add(default_scheme.len())
+        > MAX_HEAD_BYTES
+    {
+        return Err(RepeaterError::RequestTooLarge);
+    }
+    let mut parsed = parse_request_head(head).map_err(RepeaterError::InvalidRequest)?;
+    let (scheme, authority, path) =
+        resolve_target(&parsed.uri, default_scheme, default_host, &parsed.headers)?;
+    let uri_text = format!("{scheme}://{authority}{path}");
+    parsed.uri = uri_text
+        .parse::<Uri>()
+        .map_err(|_| RepeaterError::InvalidRequest(format!("invalid target URI `{uri_text}`")))?;
+
+    Ok(parsed)
 }
 
 fn resolve_target(
@@ -742,6 +762,21 @@ async fn read_body(mut body: Incoming, limit: usize) -> (CapturedBody, Option<St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preview_limits_the_head_without_truncating_or_parsing_the_body() {
+        let draft = format!(
+            "GET / HTTP/1.1\nHost: local.test\n\n{}",
+            "文".repeat(MAX_HEAD_BYTES)
+        );
+        let uri = RepeaterRequest::preview_uri(&draft, "https", "").unwrap();
+        assert_eq!(uri.to_string(), "https://local.test/");
+        let oversized = draft.replacen("\n\n", "\nX-Long: ", 1);
+        assert!(matches!(
+            RepeaterRequest::preview_uri(&oversized, "https", ""),
+            Err(RepeaterError::RequestTooLarge)
+        ));
+    }
 
     #[test]
     fn cookie_jar_refreshes_across_real_sends() {

@@ -85,9 +85,9 @@ shared request/response detail panes.
 
 ## Target > Scope
 
-Choose which hosts or URL prefixes belong to your test. Filter views to scope
-and optionally block out-of-scope proxy traffic. Direct Repeater sends are not
-restricted by this proxy guardrail; see [scope behavior](workbench.md#target-and-scope).
+Choose which hosts belong to your test. Filter views to scope and optionally
+block out-of-scope traffic in Proxy, HTTP Repeater and Intruder.
+See [scope behavior](workbench.md#target-and-scope).
 
 ![Target scope rules and captured hosts](images/perseid-target-scope.png)
 

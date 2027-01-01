@@ -67,6 +67,40 @@ struct RepeaterReply {
     body_error: Option<String>,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum ReplayScope {
+    Off,
+    Unrestricted,
+    InScope,
+    Blocked,
+}
+
+/// Check the same absolute URI the transport receives. A virtual Host
+/// header may differ, and credentials and query strings must stay out of
+/// the toolbar and saved scope errors.
+fn replay_destination(
+    uri: &http::Uri,
+    enforce: bool,
+    rules: &BTreeSet<String>,
+) -> Option<(String, ReplayScope)> {
+    let host = uri.host().filter(|host| !host.is_empty())?;
+    let authority = uri.authority()?.as_str().rsplit('@').next()?;
+    let destination = format!("{}://{authority}", uri.scheme_str()?);
+    let scope = if !enforce {
+        ReplayScope::Off
+    } else if rules
+        .iter()
+        .all(|rule| rule.trim().trim_end_matches('.').is_empty())
+    {
+        ReplayScope::Unrestricted
+    } else if crate::site_map::host_in_scope(host, rules) {
+        ReplayScope::InScope
+    } else {
+        ReplayScope::Blocked
+    };
+    Some((destination, scope))
+}
+
 impl RepeaterTab {
     pub(super) fn is_pending(&self) -> bool {
         self.pending.is_some()
@@ -454,7 +488,10 @@ impl PerseidApp {
         let index = self.repeater_active;
         let mut send = false;
 
+        // Reserve both rows before egui clips the first frame of a new tab.
+        let row = ui.spacing().interact_size.y;
         egui::Panel::top(REPEATER_TOOLBAR_ID)
+            .min_size(8.0 + row.max(24.0) + ui.spacing().item_spacing.y + row)
             .frame(
                 egui::Frame::NONE
                     .fill(theme::surface_alt())
@@ -509,6 +546,12 @@ impl PerseidApp {
                             .small()
                             .color(theme::text_muted()),
                         );
+                    } else if let Some(error) = &tab.error {
+                        ui.add(
+                            egui::Label::new(RichText::new(error).small().color(theme::red()))
+                                .truncate(),
+                        )
+                        .on_hover_text(error);
                     } else if let Some(reply) = &tab.response {
                         ui.colored_label(
                             view::status_class_color(reply.status),
@@ -524,12 +567,6 @@ impl PerseidApp {
                                 .small()
                                 .color(theme::text_muted()),
                         );
-                    } else if let Some(error) = &tab.error {
-                        ui.add(
-                            egui::Label::new(RichText::new(error).small().color(theme::red()))
-                                .truncate(),
-                        )
-                        .on_hover_text(error);
                     } else {
                         ui.label(
                             RichText::new("Edit the request, then Send.")
@@ -538,6 +575,7 @@ impl PerseidApp {
                         );
                     }
                 });
+                destination_preview(ui, tab, self.scope_enforce, &self.scope);
             });
 
         if send {
@@ -823,19 +861,17 @@ impl PerseidApp {
             return;
         }
 
-        let raw = tab.request.clone();
-        let scheme = tab.scheme.clone();
-        let host = tab.host.clone();
-        let body = match super::replay_body::bytes(&raw, tab.body_escaped, tab.body_incomplete) {
-            Ok(body) => body,
-            Err(error) => {
-                self.repeater_tabs[index].response = None;
-                self.repeater_tabs[index].error = Some(error);
-                return;
-            }
-        };
-        let (head, _) = split_raw_request(&raw);
-        let request = match RepeaterRequest::parse(head, body, &scheme, &host) {
+        let body =
+            match super::replay_body::bytes(&tab.request, tab.body_escaped, tab.body_incomplete) {
+                Ok(body) => body,
+                Err(error) => {
+                    self.repeater_tabs[index].response = None;
+                    self.repeater_tabs[index].error = Some(error);
+                    return;
+                }
+            };
+        let (head, _) = split_raw_request(&tab.request);
+        let request = match RepeaterRequest::parse(head, body, &tab.scheme, &tab.host) {
             Ok(request) => request,
             Err(err) => {
                 let tab = &mut self.repeater_tabs[index];
@@ -844,6 +880,28 @@ impl PerseidApp {
                 return;
             }
         };
+
+        // Recheck at admission, including keyboard sends and changes to
+        // scope while an existing engine is running or the proxy is stopped.
+        match request
+            .uri
+            .parse()
+            .ok()
+            .and_then(|uri| replay_destination(&uri, self.scope_enforce, &self.scope))
+        {
+            Some((destination, ReplayScope::Blocked)) => {
+                self.repeater_tabs[index].error = Some(format!(
+                    "Not sent. {destination} is outside the enforced scope. Review Target > Scope."
+                ));
+                return;
+            }
+            None => {
+                self.repeater_tabs[index].error =
+                    Some("Not sent. Could not determine the connection destination.".into());
+                return;
+            }
+            Some(_) => {}
+        }
 
         if let Err(err) = self.ensure_repeater() {
             let tab = &mut self.repeater_tabs[index];
@@ -905,6 +963,40 @@ pub(super) fn parse_hex_bytes(text: &str) -> Result<Vec<u8>, String> {
         .collect()
 }
 
+fn destination_preview(
+    ui: &mut egui::Ui,
+    tab: &RepeaterTab,
+    enforce: bool,
+    rules: &BTreeSet<String>,
+) {
+    let preview = RepeaterRequest::preview_uri(&tab.request, &tab.scheme, &tab.host)
+        .ok()
+        .and_then(|uri| replay_destination(&uri, enforce, rules));
+    if let Some((destination, scope)) = preview {
+        let (status, color) = match scope {
+            ReplayScope::Off => ("Scope blocking off", theme::text_muted()),
+            ReplayScope::Unrestricted => ("Empty scope allows every host", theme::amber()),
+            ReplayScope::InScope => ("In scope", theme::green()),
+            ReplayScope::Blocked => ("Blocked by scope", theme::red()),
+        };
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(status).small().strong().color(color));
+            ui.separator();
+            ui.add(
+                egui::Label::new(RichText::new(format!("Destination  {destination}")).small())
+                    .truncate(),
+            )
+            .on_hover_text(destination);
+        });
+    } else {
+        ui.label(
+            RichText::new("Check the request and target to see the destination.")
+                .small()
+                .color(theme::text_muted()),
+        );
+    }
+}
+
 fn request_editor(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
     let before = tab.body_incomplete.then(|| tab.request.clone());
     ui.horizontal(|ui| {
@@ -935,13 +1027,16 @@ fn request_editor(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
     ui.add_space(2.0);
 
     super::message_view::invisible_toggle(ui, true);
-    super::message_view::message_editor(
+    if super::message_view::message_editor(
         ui,
         tab.id,
         MessagePane::Request,
         MessageView::Raw,
         &mut tab.request,
-    );
+    ) {
+        // The toolbar is drawn first. Refresh it even if typing stops here.
+        ui.ctx().request_repaint();
+    }
     if let Some(before) = before {
         super::replay_body::edited(&before, &tab.request, &mut tab.body_incomplete);
         if !tab.body_incomplete {
@@ -952,7 +1047,12 @@ fn request_editor(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
 
 fn response_pane(ui: &mut egui::Ui, tab: &mut RepeaterTab) {
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Response").strong().color(theme::text()));
+        let title = if tab.response.is_some() && tab.error.is_some() {
+            "Previous response"
+        } else {
+            "Response"
+        };
+        ui.label(RichText::new(title).strong().color(theme::text()));
         if tab.pending.is_some() {
             ui.spinner();
             ui.label(
@@ -1153,6 +1253,216 @@ mod tests {
     use crate::history::{HistoryItem, Phase};
     use crate::proxy::{CapturedBody, RequestInfo};
     use std::time::SystemTime;
+
+    #[test]
+    fn scope_preview_uses_the_connection_host_and_omits_private_uri_parts() {
+        let rules = BTreeSet::from(["example.test:443".into(), "[::1]".into()]);
+        for (target, line, host, expected, scope) in [
+            (
+                "api.example.test:8080",
+                "/",
+                "other.test",
+                "http://api.example.test:8080",
+                ReplayScope::InScope,
+            ),
+            (
+                "other.test",
+                "/",
+                "example.test",
+                "http://other.test",
+                ReplayScope::Blocked,
+            ),
+            (
+                "",
+                "/",
+                "[::1]:9000",
+                "http://[::1]:9000",
+                ReplayScope::InScope,
+            ),
+            (
+                "example.test",
+                "https://[::2]:443/",
+                "example.test",
+                "https://[::2]:443",
+                ReplayScope::Blocked,
+            ),
+            (
+                "other.test",
+                "https://example.test/path?secret",
+                "other.test",
+                "https://example.test",
+                ReplayScope::InScope,
+            ),
+            (
+                "example.test",
+                "http://example.test:secret@other.test/path?q=secret",
+                "example.test",
+                "http://other.test",
+                ReplayScope::Blocked,
+            ),
+        ] {
+            let raw = format!("GET {line} HTTP/1.1\r\nHost: {host}\r\n\r\n");
+            let uri = RepeaterRequest::preview_uri(&raw, "http", target).unwrap();
+            assert_eq!(
+                replay_destination(&uri, true, &rules),
+                Some((expected.into(), scope))
+            );
+        }
+    }
+
+    #[test]
+    fn preview_distinguishes_disabled_blocking_from_unrestricted_scope() {
+        let mut tab = RepeaterTab::new(1);
+        tab.host = "lab.test".into();
+        let ctx = egui::Context::default();
+        for (enforce, expected) in [
+            (false, "Scope blocking off"),
+            (true, "Empty scope allows every host"),
+        ] {
+            let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                destination_preview(ui, &tab, enforce, &BTreeSet::new());
+            });
+            let visible = output.shapes.iter().any(|shape| {
+                matches!(
+                    &shape.shape, egui::Shape::Text(text) if text.galley.text() == expected
+                )
+            });
+            output.drop_without_applying_deltas();
+            assert!(visible, "missing {expected}");
+        }
+    }
+
+    #[test]
+    fn blocked_repeater_preserves_restored_draft_and_response_without_starting_engine() {
+        let mut app = PerseidApp::test_app();
+        app.scope_enforce = true;
+        app.scope.insert("allowed.test".into());
+        let mut tab = RepeaterTab::new(1);
+        tab.host = "allowed.test".into();
+        tab.request =
+            "POST http://blocked.test/private?token=secret HTTP/1.1\nHost: allowed.test\n\ndraft"
+                .into();
+        app.repeater_tabs.push(tab);
+        let mut saved = app.repeater_workspace();
+        saved[0].response = Some(RepeaterResponseWorkspace {
+            status: 201,
+            ..Default::default()
+        });
+        app.apply_repeater_workspace(&saved, 0);
+        app.main_tab = MainTab::Repeater;
+        let ctx = egui::Context::default();
+        let input = egui::RawInput {
+            events: vec![egui::Event::Key {
+                key: Key::Enter,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::COMMAND,
+            }],
+            ..Default::default()
+        };
+        let output = ctx.run_ui(input, |ui| {
+            app.keyboard(ui.ctx());
+            app.repeater_view(ui);
+        });
+        let labels: Vec<_> = output
+            .shapes
+            .iter()
+            .filter_map(|shape| match &shape.shape {
+                egui::Shape::Text(text) => Some(text.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        output.drop_without_applying_deltas();
+        assert!(app.repeater.is_none());
+        let tab = &app.repeater_tabs[0];
+        assert!(!tab.is_pending());
+        assert_eq!(tab.request, saved[0].request);
+        assert_eq!(tab.response_status(), Some(201));
+        let error = tab.error.as_deref().unwrap();
+        assert!(error.contains("http://blocked.test is outside the enforced scope"));
+        assert!(!error.contains("secret"));
+        for label in [
+            "Blocked by scope",
+            "Destination  http://blocked.test",
+            "Previous response",
+        ] {
+            assert!(
+                labels.iter().any(|text| text == label),
+                "missing {label} in {labels:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn repeater_rechecks_scope_before_each_loopback_send_with_proxy_stopped() {
+        use std::io::{ErrorKind, Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let address = listener.local_addr().unwrap().to_string();
+        let mut app = PerseidApp::test_app();
+        assert!(app.proxy.is_none());
+        let mut tab = RepeaterTab::new(1);
+        tab.scheme = "http".into();
+        tab.host = address;
+        tab.request = "GET / HTTP/1.1\nHost: virtual.test\n\n".into();
+        app.repeater_tabs.push(tab);
+        app.scope_enabled = true;
+
+        for (enforce, rule, blocked) in [
+            (true, Some("virtual.test"), true),
+            (false, Some("virtual.test"), false),
+            (true, Some("virtual.test"), true),
+            (true, None, false),
+            (true, Some("127.0.0.1:1"), false),
+        ] {
+            app.scope_enforce = enforce;
+            app.scope = rule.into_iter().map(String::from).collect();
+            let previous = app.repeater_tabs[0].response_status();
+            app.send_active_repeater();
+            if blocked {
+                let tab = &app.repeater_tabs[0];
+                assert!(
+                    tab.error
+                        .as_deref()
+                        .unwrap()
+                        .contains("outside the enforced scope")
+                );
+                assert!(!tab.is_pending());
+                assert_eq!(tab.response_status(), previous);
+                assert_eq!(listener.accept().unwrap_err().kind(), ErrorKind::WouldBlock);
+                continue;
+            }
+            assert!(app.repeater_tabs[0].is_pending());
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while app.repeater_tabs[0].is_pending() {
+                match listener.accept() {
+                    Ok((mut stream, _)) => {
+                        stream.set_nonblocking(false).unwrap();
+                        stream
+                            .set_read_timeout(Some(Duration::from_secs(5)))
+                            .unwrap();
+                        let mut head = Vec::new();
+                        while !head.ends_with(b"\r\n\r\n") {
+                            let mut byte = [0];
+                            stream.read_exact(&mut byte).unwrap();
+                            head.push(byte[0]);
+                        }
+                        stream
+                            .write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")
+                            .unwrap();
+                    }
+                    Err(err) if err.kind() == ErrorKind::WouldBlock => {}
+                    Err(err) => panic!("{err}"),
+                }
+                app.drain_repeater_results();
+                assert!(Instant::now() < deadline);
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            assert_eq!(app.repeater_tabs[0].response_status(), Some(204));
+            assert!(app.repeater_tabs[0].error.is_none());
+        }
+    }
 
     #[test]
     fn binary_replay_hex_is_strict_and_preserves_bytes() {

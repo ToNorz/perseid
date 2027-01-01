@@ -111,8 +111,10 @@ See [CA storage and lifecycle](tls.md#where-the-ca-lives).
 Repeater deliberately sits beside the proxy rather than behind it: the
 `perseid::proxy` module exposes a direct HTTP/HTTPS client with its own runtime
 and connection pool, and the UI sends edited messages to that engine. Replay
-therefore works when the proxy is stopped and avoids re-entering interception,
-match/replace, or scope policy. Responses are captured with the same byte limit
+therefore works when the proxy is stopped. Before queueing, the desktop UI
+applies enabled scope rules to the parsed connection host using the shared
+matcher. Direct sends skip interception and match/replace.
+Responses are captured with the same byte limit
 as proxy traffic and delivered to the UI over a channel.
 
 Intruder sits on that same direct client. Its engine parses `§` positions once,

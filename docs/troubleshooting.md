@@ -162,6 +162,14 @@ import the replacement. To remove CA material, use the app's **Delete files**
 action: deleting only the old top-level PEM paths does not remove generation
 stores. The empty coordination lock can remain afterward; it is not a key.
 
+## Repeater shows Blocked by scope
+
+Check the displayed destination against **Target > Scope**. An absolute URL
+in the request line overrides the target bar. A different virtual `Host`
+header does not redirect the connection. Correct the destination or add
+the host only if it is authorized. A blocked send does not contact the server.
+**Previous response** belongs to the earlier send.
+
 ## Repeater reports a budget or size error
 
 These limits are independent of proxy history limits:

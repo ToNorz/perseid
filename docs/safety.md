@@ -51,10 +51,13 @@ aids, not permission to test an arbitrary host.
   `CONNECT` target is checked before a tunnel opens; with TLS interception
   enabled, decrypted requests are checked as well. Without interception, only
   the tunnel target is visible.
-- **Repeater sends directly to the target and bypasses the proxy guardrails.**
-  Scope filtering and blocking, interception, and match/replace rules do not
-  apply to Repeater sends, and Repeater exchanges are not added to Proxy
-  history. Confirm the target and request before clicking **Send**.
+- **HTTP Repeater checks the connection host before queueing each send** when
+  blocking is enabled, even with the proxy stopped. An absolute URL in the
+  request line overrides the target bar. Otherwise the bar takes precedence
+  over the `Host` header. Check the displayed destination and any virtual
+  host separately. Rules include subdomains and ignore ports and paths.
+  Changing rules does not cancel pending sends. Repeater sends directly,
+  bypassing interception, match/replace and Proxy history.
 - **Intruder also sends directly, with its own scope check.** When **Block
   out-of-scope traffic** is enabled, starting an attack checks the effective
   first target (an absolute-form request line overrides the target bar) and

@@ -1042,8 +1042,8 @@ impl PerseidApp {
                             .color(theme::text()),
                     );
                     ui.label(
-                        "Scope filters the site map and HTTP history. It can also block \
-                         out-of-scope traffic before it is forwarded.",
+                        "Scope can filter the site map and HTTP history. Blocking applies to \
+                         Proxy, HTTP Repeater and Intruder. Rules include subdomains and ignore ports.",
                     );
                     ui.add_space(8.0);
                     let mut enabled = self.scope_enabled;
@@ -1058,7 +1058,8 @@ impl PerseidApp {
                     if ui
                         .checkbox(&mut enforce, "Block out-of-scope traffic")
                         .on_hover_text(
-                            "Return 403 for requests and CONNECT tunnels outside the scope. \
+                            "Proxy returns 403 for out-of-scope requests and CONNECT tunnels. \
+                             Repeater and Intruder check the connection host before sending. \
                              An empty scope allows every host.",
                         )
                         .changed()

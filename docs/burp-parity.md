@@ -79,7 +79,7 @@
 | Send / protocol / history options | 🟡 Not full Burp equivalence | ✅ Baseline | ✅ | Different options | Different options |
 | Persist HTTP tabs | ✅ Saved project | ❌ Project files | ✅ | 🧩 Session-dependent | ✅ Projects |
 | WebSocket tabs | 🟡 Session-only; live connection | ✅ | ✅ | 🧩 Separate UI | ✅ Replay; free tier: 1 session [C3] |
-| Proxy rules on direct sends | ↔ Bypasses scope, intercept, rewrites | Tool-specific | Tool-specific | Tool-specific | Tool-specific |
+| Proxy rules on direct HTTP sends | Optional scope check on connection host. Skips intercept and rewrites. | Tool-specific | Tool-specific | Tool-specific | Tool-specific |
 
 ## Intruder
 

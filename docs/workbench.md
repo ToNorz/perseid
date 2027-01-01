@@ -189,10 +189,10 @@ Opaque HTTPS tunnels can be checked only by their `CONNECT` target; decrypted
 requests can be checked individually.
 
 > [!WARNING]
-> Scope enforcement applies to the proxy, **not Repeater**. Intruder also checks
-> enforced scope for every generated request, but does not use the proxy's
-> interception or match/replace pipeline. Always review the target before a
-> direct send. Scope is a guardrail, not authorization to test.
+> **Block out-of-scope traffic** also checks the connection host before each
+> HTTP Repeater send and each generated Intruder request. These tools send
+> directly, even with the proxy stopped. Neither applies proxy interception or
+> match/replace rules. Always verify that you have permission to test the target.
 
 ## Capture and history
 
@@ -578,7 +578,8 @@ them only in memory.
 
 1. Right-click a history exchange and choose **Send to Repeater**, or open
    Repeater and use `+` for a blank tab.
-2. Review the **Target** scheme/host, raw request head, and body.
+2. Review the **Target** scheme/host, raw request head, and body. Check the
+   destination and scope status beneath the target bar.
 3. Change one thing and click **Send**, or press `Ctrl`+`Enter` (`Cmd`+`Enter`
    on macOS).
 4. Inspect the status, timing, size, and Pretty/Raw/Hex response. Keep separate
@@ -634,7 +635,15 @@ or in `--no-proxy` mode and negotiates HTTP/2 over TLS when the origin offers it
 It verifies origin certificates against platform trust anchors, falling back
 to bundled public roots if none are available.
 
-**HTTP Repeater bypasses interception, match/replace, and proxy scope enforcement.**
+When the target bar is blank, an origin-form request uses its `Host` header.
+The destination preview shows the resolved scheme, host and explicit port.
+With **Target > Scope > Block out-of-scope traffic** enabled, Send checks that
+connection host against the current rules before queueing. A different virtual
+`Host` does not change the scope decision. An empty scope allows every host.
+If blocked, the draft stays editable and any earlier reply is labeled
+**Previous response**. Changing scope affects subsequent sends only.
+
+**HTTP Repeater bypasses interception and match/replace.**
 Its HTTP exchanges do not appear in Proxy history. It does not share the browser's
 cookie database or automatically re-authenticate. The optional application cookie
 jar can reuse cookies observed through the proxy; review copied cookies and tokens.

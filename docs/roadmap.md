@@ -51,7 +51,8 @@ friction, responsiveness, clear errors, predictable state, and safe project
 boundaries alongside the P0 work:
 
 - Nonblocking project controls and Search details: [#136](https://github.com/andyintheshell/perseid/issues/136), [#138](https://github.com/andyintheshell/perseid/issues/138).
-- Project-isolated cookies and Repeater scope guardrails: [#174](https://github.com/andyintheshell/perseid/issues/174), [#176](https://github.com/andyintheshell/perseid/issues/176).
+- Maintain [project-isolated cookies](workbench.md#cookie-jar) and
+  [scope enforcement for HTTP Repeater](workbench.md#repeater) across project changes.
 - Effective sent requests, explicit protocol selection, and immutable Repeater
   history: [#171](https://github.com/andyintheshell/perseid/issues/171), [#172](https://github.com/andyintheshell/perseid/issues/172), [#173](https://github.com/andyintheshell/perseid/issues/173).
 - Settings, recent projects, filtering, crash recovery, and accessibility:

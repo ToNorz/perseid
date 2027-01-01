@@ -110,8 +110,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 `ProxyConfig::default()` binds to loopback and leaves TLS interception off. It
 does not generate or persist a CA. To decrypt HTTPS, supply a
 `CertificateAuthority` in `TlsConfig` and enable the relevant `ProxySettings`.
-The desktop app manages CA files separately. Direct Repeater and Intruder
-requests bypass proxy interception, rewriting, and proxy scope enforcement.
+The desktop app manages CA files separately and applies optional scope
+blocking to HTTP Repeater and Intruder. Direct clients skip proxy interception
+and rewriting. Library callers must enforce their own Repeater scope policy
+and supply any Intruder scope through the plan.
 See the [proxy API example](https://github.com/ToNorz/perseid/blob/main/crates/perseid/examples/headless.rs)
 and [workbench limits](https://github.com/ToNorz/perseid/blob/main/docs/workbench.md#repeater).
 

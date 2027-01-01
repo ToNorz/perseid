@@ -98,8 +98,9 @@ cargo run -p perseid --locked
 
 > [!WARNING]
 > Test only systems you own or have explicit permission to assess.
-> Proxy scope rules **do not apply to direct Repeater sends**. Intruder sends
-> directly too, but checks each generated request when scope enforcement is on.
+> Set **Target > Scope > Block out-of-scope traffic** to restrict Proxy, HTTP
+> Repeater and Intruder. Blocking is off by default. **An empty scope allows
+> every host.** Check the destination before sending.
 > Read [Safety and privacy](docs/safety.md) before capturing real traffic.
 
 ## What's inside
